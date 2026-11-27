@@ -265,3 +265,32 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
   spacing when an island is crowded. Checked over 150 generated islands
   (`C2_WORLDGEN_TEST`), 50 of them under AddressSanitizer and UBSan.
 - The preview recorder answers the story/sandbox question.
+
+### Toward 1.0.0
+
+- **Gun mods** (`gunmod.cpp`, `Item_type_gunmod` in `item_type.cpp`, item
+  category `gunmod` in `data/items.dat`): one of the item types from
+  Cataclysm 1 that Whales listed as still to come (`docs/todo.txt`).
+  Eleven mods (red dot sight, rifle scope, laser sight, bayonet,
+  compensator, muzzle brake, shotgun choke, match barrel, extended and drum
+  magazines, burst conversion kit), each with a slot and the guns it fits by
+  skill. Applying one puts it on a carried gun, into the gun's contents
+  (saved as before); unloading a gun takes out its rounds or takes a mod
+  off. Mods change accuracy, damage, range, recoil, magazine size, reload
+  and fire time, add a fire mode, or add melee damage. They turn up in gun
+  shops (`items_gun_accessories`), the Military outpost and its counter,
+  and the camps buy the common ones.
+- **Recoil**: the launchers' recoil was read from the data but never used.
+  In a burst each further round now strays by 4 tenths of a degree plus
+  the gun's recoil (with its mods), less half of the shooter's strength
+  above 10.
+- **Firing** returned a fresh copy of the attack, so the shooter's
+  perception and skill bonuses were thrown away, and it emptied the
+  magazine before reading the attack, so the last round in a magazine
+  fired nothing (`Entity::fire_weapon()`).
+- Unloading a gun (`U` on it in the inventory) did nothing.
+- **Session log**: `C2_LOG=1` writes `cataclysm2.log` in the save folder
+  (any other value is the file to write); gun mods, bursts and the new
+  systems below log what they do (`gamelog.cpp`).
+- **Testing**: `C2_ITEM_TEST=1` checks gun mods and bionics against the
+  data and exits (`selftest.cpp`).

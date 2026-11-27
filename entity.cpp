@@ -2132,10 +2132,8 @@ std::string Entity::advance_fire_mode_message()
  * number of shots will be cited here.
  */
   std::stringstream ret;
-  Item_type_launcher* launcher =
-    static_cast<Item_type_launcher*>(weapon.get_type());
   int num_shots = weapon.get_shots_fired();
-  if (launcher->modes.size() <= 1) {
+  if (weapon.get_modes().size() <= 1) {
     ret << "Your " << weapon.get_name() << " can only fire ";
   } else {
     ret << "Your " << weapon.get_name() << " now fires ";
@@ -2534,9 +2532,11 @@ Ranged_attack Entity::fire_weapon()
       !weapon.ammo || weapon.charges == 0) {
     return Ranged_attack();
   }
+// The attack is read before the rounds leave the magazine: read after, the
+// last round in it fired nothing (get_fired_attack() needs charges).
+  Ranged_attack ret = weapon.get_fired_attack();
   weapon.charges -= weapon.get_shots_fired();
   use_ap( weapon.time_to_fire() );
-  Ranged_attack ret = weapon.get_fired_attack();
 // Perception applies a flat bonus/penalty to accuracy
   ret.variance -= 3 * (stats.perception - 10);
 // If we've got skill in the weapon's skill type, then reduce its variance
@@ -2553,7 +2553,7 @@ Ranged_attack Entity::fire_weapon()
   Dice skill_bonus(1, my_skill);
   ret.variance -= skill_bonus;
 
-  return weapon.get_fired_attack();
+  return ret;   // it returned a fresh attack, without the bonuses above
 }
 
 bool Entity::can_fire_weapon()

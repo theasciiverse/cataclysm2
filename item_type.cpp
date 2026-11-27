@@ -187,6 +187,166 @@ std::string Item_type_launcher::get_property_description()
 }
 
 
+Item_type_gunmod::Item_type_gunmod()
+{
+  damage = 0;
+  accuracy = 0;
+  recoil = 0;
+  range = 0;
+  capacity_pct = 0;
+  reload_pct = 0;
+  fire_pct = 0;
+  add_mode = 0;
+  melee_cut = 0;
+  melee_pierce = 0;
+  install_ap = 500;
+}
+
+bool Item_type_gunmod::fits(Item_type_launcher* launcher)
+{
+  if (!launcher) {
+    return false;
+  }
+  if (skills.empty()) {
+    return true;
+  }
+  for (int i = 0; i < skills.size(); i++) {
+    if (skills[i] == launcher->skill_used) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static std::string signed_num(int n)
+{
+  std::stringstream ret;
+  ret << (n >= 0 ? "+" : "") << n;
+  return ret.str();
+}
+
+std::string Item_type_gunmod::get_property_description()
+{
+  std::stringstream ret;
+  ret << "<c=white>Slot:<c=/> " << slot << std::endl;
+  ret << "<c=white>Fits:<c=/> ";
+  if (skills.empty()) {
+    ret << "any firearm";
+  }
+  for (int i = 0; i < skills.size(); i++) {
+    ret << (i > 0 ? ", " : "") << skill_type_name(skills[i]);
+  }
+  ret << std::endl;
+  if (accuracy != 0) {
+    ret << "<c=cyan>Accuracy:<c=/> " << signed_num(accuracy) << std::endl;
+  }
+  if (damage != 0) {
+    ret << "<c=ltred>Damage:<c=/> " << signed_num(damage) << std::endl;
+  }
+  if (recoil != 0) {
+    ret << "<c=magenta>Recoil:<c=/> " << signed_num(recoil) << std::endl;
+  }
+  if (range != 0) {
+    ret << "<c=ltblue>Range:<c=/> " << signed_num(range) << std::endl;
+  }
+  if (capacity_pct != 0) {
+    ret << "<c=ltblue>Capacity:<c=/> " << signed_num(capacity_pct) << "%" <<
+           std::endl;
+  }
+  if (reload_pct != 0) {
+    ret << "<c=green>Reload time:<c=/> " << signed_num(reload_pct) << "%" <<
+           std::endl;
+  }
+  if (fire_pct != 0) {
+    ret << "<c=ltgreen>Fire time:<c=/> " << signed_num(fire_pct) << "%" <<
+           std::endl;
+  }
+  if (add_mode > 0) {
+    ret << "<c=red>Adds fire mode:<c=/> [" << add_mode << "]" << std::endl;
+  }
+  if (melee_cut > 0 || melee_pierce > 0) {
+    ret << "<c=red>Melee:<c=/> cut " << signed_num(melee_cut) << ", pierce " <<
+           signed_num(melee_pierce) << std::endl;
+  }
+  ret << "Apply it to attach it to a gun; unload the gun to take it off." <<
+         std::endl;
+  return ret.str();
+}
+
+bool Item_type_gunmod::handle_data(std::string ident, std::istream &data)
+{
+  std::string junk;
+  if (ident == "slot:") {
+    std::getline(data, slot);
+    slot = trim(slot);
+
+  } else if (ident == "fits:") {
+    std::string line, word;
+    std::getline(data, line);
+    std::istringstream fits_ss(line);
+    while (fits_ss >> word) {
+      if (no_caps(word) == "all") {
+        skills.clear();
+        continue;
+      }
+      Skill_type sk = lookup_skill_type(word);
+      if (sk == SKILL_NULL) {
+        debugmsg("No such skill as '%s' (%s)", word.c_str(), name.c_str());
+        return false;
+      }
+      skills.push_back(sk);
+    }
+
+  } else if (ident == "damage:") {
+    data >> damage;
+    std::getline(data, junk);
+
+  } else if (ident == "accuracy:") {
+    data >> accuracy;
+    std::getline(data, junk);
+
+  } else if (ident == "recoil:") {
+    data >> recoil;
+    std::getline(data, junk);
+
+  } else if (ident == "range:") {
+    data >> range;
+    std::getline(data, junk);
+
+  } else if (ident == "capacity:") {
+    data >> capacity_pct;
+    std::getline(data, junk);
+
+  } else if (ident == "reload:") {
+    data >> reload_pct;
+    std::getline(data, junk);
+
+  } else if (ident == "fire_time:") {
+    data >> fire_pct;
+    std::getline(data, junk);
+
+  } else if (ident == "add_mode:") {
+    data >> add_mode;
+    std::getline(data, junk);
+
+  } else if (ident == "melee_cut:") {
+    data >> melee_cut;
+    std::getline(data, junk);
+
+  } else if (ident == "melee_pierce:") {
+    data >> melee_pierce;
+    std::getline(data, junk);
+
+  } else if (ident == "install_time:") {
+    data >> install_ap;
+    std::getline(data, junk);
+
+  } else if (ident != "done") {
+    return false;
+  }
+  return true;
+}
+
 Item_type_food::Item_type_food()
 {
   food = 0;
@@ -900,6 +1060,7 @@ std::string item_class_name(Item_class iclass, bool plural)
     case ITEM_CLASS_BOOK:       return (plural ? "Books"      : "Book"      );
     case ITEM_CLASS_CONTAINER:  return (plural ? "Containers" : "Container" );
     case ITEM_CLASS_CORPSE:     return (plural ? "Corpses"    : "Corpse"    );
+    case ITEM_CLASS_GUNMOD:     return (plural ? "Gun mods"   : "Gun mod"   );
 
     case ITEM_CLASS_MAX:        return "BUG - ITEM_CLASS_MAX";
     default:                    return "BUG - Unnamed Item_class";

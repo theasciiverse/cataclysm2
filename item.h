@@ -41,6 +41,11 @@ public:
   int  time_to_fire();
   int  time_to_read();
 
+// Gun mods (Asciiverse, 2026): a launcher's contents.
+  std::vector<Item_type_gunmod*> get_gunmods() const;
+  std::vector<int> get_modes() const;  // the type's, plus any a mod adds
+  std::string gunmod_refusal(Item_type_gunmod* mod);  // "" if it fits
+
 // Info fetching
   Item_type* get_type() const;
 

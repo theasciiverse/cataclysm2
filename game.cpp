@@ -1,4 +1,5 @@
 #include "game.h"
+#include "gamelog.h"
 #include "window.h"
 #include "stringfunc.h"
 #include "map.h"
@@ -645,6 +646,10 @@ there.<c=/>", map->get_name(examine).c_str());
           break;
 
         case IACT_APPLY:
+          if (it.get_item_class() == ITEM_CLASS_GUNMOD) {
+            install_gunmod(it);
+            break;
+          }
           add_msg( player->apply_item_message(it) );
           player->apply_item_uid(it.get_uid());
           break;
@@ -655,7 +660,10 @@ there.<c=/>", map->get_name(examine).c_str());
           break;
 
         case IACT_UNLOAD:
-// TODO: Put unload code here
+          if (it.get_item_class() == ITEM_CLASS_LAUNCHER) {
+            unload_launcher(it.get_uid());
+          }
+// TODO: Unloading containers
           break;
 
         case IACT_RELOAD:
@@ -724,6 +732,10 @@ there.<c=/>", map->get_name(examine).c_str());
           break;
 
         case IACT_APPLY:
+          if (it.get_item_class() == ITEM_CLASS_GUNMOD) {
+            install_gunmod(it);
+            break;
+          }
 // Need to redraw the map
           add_msg( player->apply_item_message(it) );
           player->apply_item_uid(it.get_uid());
@@ -1196,6 +1208,25 @@ void Game::launch_projectile(Entity* shooter, Item it, Ranged_attack attack,
  */
   bool targeting_entity = entities.entity_at(target);
 
+/* Recoil (Asciiverse, 2026): the launchers' recoil was read but never used.
+ * In a burst each further round strays further, by 4 tenths of a degree
+ * plus the gun's recoil (with its mods), less for a strong shooter.
+ */
+  int drift = 0;
+  if (attack.type == RANGED_ATT_FIRE && attack.rounds > 1) {
+    drift = 4 + attack.recoil;
+    if (shooter) {
+      drift -= (shooter->stats.strength - 10) / 2;
+    }
+    if (drift < 0) {
+      drift = 0;
+    }
+    if (shooter && shooter->is_player()) {
+      game_log("fire: %s, %d rounds, recoil %d, drift %d per round",
+               it.get_name().c_str(), attack.rounds, attack.recoil, drift);
+    }
+  }
+
   for (int round = 0; round < attack.rounds; round++) {
 // Figure out the range to the target
     int range = rl_dist(origin, target);
@@ -1219,7 +1250,7 @@ void Game::launch_projectile(Entity* shooter, Item it, Ranged_attack attack,
     std::vector<Tripoint> tiles_hit;
 
     for (int pellet = 0; pellet < num_pellets; pellet++) {
-      int angle_missed_by = attack.roll_variance();
+      int angle_missed_by = attack.roll_variance() + round * drift;
 /*
       if (TESTING_MODE) {
         debugmsg("angle %d (%s)", angle_missed_by, attack.variance.str().c_str());

@@ -235,7 +235,12 @@ name: items_hunting_guns
 done
 
 name: items_gun_accessories
-  items: w:10 holster / w:6 cap / w:15 safety glasses / w:2 work gloves
+  items: w:10 holster / w:6 cap / w:15 safety glasses / w:2 work gloves / w:3 red dot sight / w:2 rifle scope / w:3 laser sight / w:3 extended magazine / w:2 compensator / w:2 shotgun choke / w:1 match barrel
+done
+
+# Gun mods (Asciiverse, 2026), for military and police caches
+name: items_gunmods
+  items: w:6 red dot sight / w:4 rifle scope / w:5 laser sight / w:3 bayonet / w:4 compensator / w:3 muzzle brake / w:2 shotgun choke / w:2 match barrel / w:5 extended magazine / w:2 drum magazine / w:1 burst conversion kit
 done
 
 name: items_hats

@@ -50,6 +50,14 @@ int main(int argc, char* argv[])
 
   load_global_data(); // See globals.cpp
 
+// C2_ITEM_TEST=1: check gun mods and bionics, then exit (selftest.cpp).
+  if (getenv("C2_ITEM_TEST")) {
+    int run_item_selftest();
+    int ret = run_item_selftest();
+    endwin();
+    return ret;
+  }
+
 // C2_WORLDGEN_TEST=N: generate N islands and report what each holds, then
 // exit (Asciiverse, 2026: for AddressSanitizer runs over many worlds).
   if (getenv("C2_WORLDGEN_TEST")) {

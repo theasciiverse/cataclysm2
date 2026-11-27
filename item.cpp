@@ -131,7 +131,13 @@ int Item::time_to_reload()
   if (!can_reload() || !is_real()) {
     return 0;
   }
-  return type->time_to_reload();
+  int ret = type->time_to_reload();
+  int pct = 0;
+  std::vector<Item_type_gunmod*> mods = get_gunmods();
+  for (int i = 0; i < mods.size(); i++) {
+    pct += mods[i]->reload_pct;
+  }
+  return (ret * (100 + pct)) / 100;
 }
 
 int Item::time_to_fire()
@@ -139,7 +145,80 @@ int Item::time_to_fire()
   if (!is_real()) {
     return 0;
   }
-  return type->time_to_fire();
+  int ret = type->time_to_fire();
+  int pct = 0;
+  std::vector<Item_type_gunmod*> mods = get_gunmods();
+  for (int i = 0; i < mods.size(); i++) {
+    pct += mods[i]->fire_pct;
+  }
+  return (ret * (100 + pct)) / 100;
+}
+
+// The gun mods attached to a launcher: its contents (Asciiverse, 2026).
+std::vector<Item_type_gunmod*> Item::get_gunmods() const
+{
+  std::vector<Item_type_gunmod*> ret;
+  if (!type || type->get_class() != ITEM_CLASS_LAUNCHER) {
+    return ret;
+  }
+  for (int i = 0; i < contents.size(); i++) {
+    Item_type* t = contents[i].get_type();
+    if (t && t->get_class() == ITEM_CLASS_GUNMOD) {
+      ret.push_back(static_cast<Item_type_gunmod*>(t));
+    }
+  }
+  return ret;
+}
+
+// The fire modes, with any a mod adds (a burst conversion kit).
+std::vector<int> Item::get_modes() const
+{
+  std::vector<int> ret;
+  if (!type || type->get_class() != ITEM_CLASS_LAUNCHER) {
+    return ret;
+  }
+  Item_type_launcher* launcher = static_cast<Item_type_launcher*>(type);
+  ret = launcher->modes;
+  if (ret.empty()) {
+    ret.push_back(1);
+  }
+  std::vector<Item_type_gunmod*> mods = get_gunmods();
+  for (int i = 0; i < mods.size(); i++) {
+    int m = mods[i]->add_mode;
+    bool have = false;
+    for (int n = 0; n < ret.size(); n++) {
+      if (ret[n] == m) {
+        have = true;
+      }
+    }
+    if (m > 0 && !have) {
+      ret.push_back(m);
+    }
+  }
+  return ret;
+}
+
+// Why mod can't go on this launcher, or "" if it can.
+std::string Item::gunmod_refusal(Item_type_gunmod* mod)
+{
+  if (get_item_class() != ITEM_CLASS_LAUNCHER) {
+    return "That is not a firearm.";
+  }
+  Item_type_launcher* launcher = static_cast<Item_type_launcher*>(type);
+  if (launcher->skill_used == SKILL_BOWS || launcher->ammo_type == "nails") {
+    return "Your " + get_name() + " has no place for it.";
+  }
+  if (!mod->fits(launcher)) {
+    return "It doesn't fit your " + get_name() + ".";
+  }
+  std::vector<Item_type_gunmod*> mods = get_gunmods();
+  for (int i = 0; i < mods.size(); i++) {
+    if (mods[i]->slot == mod->slot) {
+      return "Your " + get_name() + " already has " + mods[i]->get_name() +
+             " on its " + mod->slot + ".";
+    }
+  }
+  return "";
 }
 
 int Item::time_to_read()
@@ -257,6 +336,12 @@ std::string Item::get_name_full()
   if (count > 1) {
     ret << " <c=ltblue>x" << count << "<c=/>";
   }
+
+  int num_mods = get_gunmods().size();
+  if (num_mods > 0) {
+    ret << " <c=ltgreen>[" << num_mods << (num_mods == 1 ? " mod" : " mods") <<
+           "]<c=/>";
+  }
     
   if (is_active()) {
     ret << " <c=yellow>[on]<c=/>";
@@ -267,7 +352,7 @@ std::string Item::get_name_full()
 
 std::string Item::get_contents_suffix()
 {
-  if (contents.empty()) {
+  if (contents.empty() || get_item_class() == ITEM_CLASS_LAUNCHER) {
     return "";
   }
   std::stringstream ret;
@@ -311,6 +396,25 @@ std::string Item::get_description_full()
 // TODO: Put in a list of relevant monster flags, like "poison to eat"
   }
 
+// A launcher lists its mods.
+  std::vector<Item_type_gunmod*> mods = get_gunmods();
+  if (!mods.empty()) {
+    ret << std::endl << "<c=yellow>Mods:<c=/> ";
+    for (int i = 0; i < mods.size(); i++) {
+      ret << (i > 0 ? ", " : "") << mods[i]->get_name() << " (" <<
+             mods[i]->slot << ")";
+    }
+    ret << std::endl;
+    Ranged_attack att = get_fired_attack();
+    if (ammo && charges > 0) {
+      ret << "<c=cyan>Loaded, as modded:<c=/> damage " <<
+             att.damage[DAMAGE_PIERCE] << ", accuracy " << att.variance.str() <<
+             ", range " << att.range << std::endl;
+    }
+    ret << "<c=ltblue>Capacity:<c=/> " << get_max_charges() << " rounds" <<
+           std::endl;
+  }
+
 // If we are a container, include info on our contents!
   if (get_item_class() == ITEM_CLASS_CONTAINER && !contents.empty()) {
     ret << std::endl << "<c=yellow>Contents:<c=/> " <<
@@ -349,9 +453,13 @@ std::vector<Item_action> Item::get_applicable_actions()
     case ITEM_CLASS_CORPSE:
       ret.push_back(IACT_BUTCHER);
       break;
+    case ITEM_CLASS_GUNMOD:
+      ret.push_back(IACT_APPLY);
+      break;
   }
-// Now, check the contents.
-  for (int i = 0; i < contents.size(); i++) {
+// Now, check the contents (a launcher's are its mods, not to be used).
+  for (int i = 0; get_item_class() != ITEM_CLASS_LAUNCHER &&
+                  i < contents.size(); i++) {
     std::vector<Item_action> cont_acts = contents[i].get_applicable_actions();
 // Gotta make sure we don't have duplicates...
     for (int n = 0; n < cont_acts.size(); n++) {
@@ -491,7 +599,17 @@ bool Item::covers(Body_part part)
 int Item::get_damage(Damage_type dtype)
 {
   if (type) {
-    return type->damage[dtype];
+    int ret = type->damage[dtype];
+// A bayonet on a gun
+    std::vector<Item_type_gunmod*> mods = get_gunmods();
+    for (int i = 0; i < mods.size(); i++) {
+      if (dtype == DAMAGE_CUT) {
+        ret += mods[i]->melee_cut;
+      } else if (dtype == DAMAGE_PIERCE) {
+        ret += mods[i]->melee_pierce;
+      }
+    }
+    return ret;
   }
   return 0;
 }
@@ -544,14 +662,14 @@ int Item::get_shots_fired()
   if (get_item_class() != ITEM_CLASS_LAUNCHER) {
     return 0;
   }
-  Item_type_launcher* launcher = static_cast<Item_type_launcher*>(type);
+  std::vector<int> modes = get_modes();
 // Sanity check
-  if (fire_mode < 0 || fire_mode >= launcher->modes.size()) {
+  if (fire_mode < 0 || fire_mode >= modes.size()) {
     fire_mode = 0;
   }
   int ret = 1;
-  if (!launcher->modes.empty()) {  // Should always happen but let's be safe
-    ret = launcher->modes[fire_mode];
+  if (!modes.empty()) {  // Should always happen but let's be safe
+    ret = modes[fire_mode];
   }
   if (ret > charges) {
     ret = charges;
@@ -564,7 +682,13 @@ int Item::get_max_charges()
 {
   if (get_item_class() == ITEM_CLASS_LAUNCHER) {
     Item_type_launcher* launcher = static_cast<Item_type_launcher*>(type);
-    return launcher->capacity;
+    int pct = 0;
+    std::vector<Item_type_gunmod*> mods = get_gunmods();
+    for (int i = 0; i < mods.size(); i++) {
+      pct += mods[i]->capacity_pct;
+    }
+    int ret = (launcher->capacity * (100 + pct)) / 100;
+    return ret < 1 ? 1 : ret;
   }
   return 0;
 }
@@ -666,15 +790,28 @@ Ranged_attack Item::get_fired_attack()
 
   Ranged_attack ret;
   ret.type = RANGED_ATT_FIRE;
-  ret.speed    = launcher->fire_ap;
+  ret.speed    = time_to_fire();
   ret.range    = itammo->range;
   ret.variance = launcher->accuracy + itammo->accuracy;
   ret.pellets  = itammo->pellets;
   ret.rounds   = get_shots_fired();
+  ret.recoil   = launcher->recoil;
     
 // TODO: Can fired items ever be non-pierce?
   ret.damage       [DAMAGE_PIERCE] = itammo->damage + launcher->damage;
   ret.armor_divisor[DAMAGE_PIERCE] = itammo->armor_pierce;
+
+// Gun mods (Asciiverse, 2026)
+  std::vector<Item_type_gunmod*> mods = get_gunmods();
+  for (int i = 0; i < mods.size(); i++) {
+    ret.damage[DAMAGE_PIERCE] += mods[i]->damage;
+    ret.variance -= mods[i]->accuracy;
+    ret.range    += mods[i]->range;
+    ret.recoil   += mods[i]->recoil;
+  }
+  if (ret.damage[DAMAGE_PIERCE] < 1) {
+    ret.damage[DAMAGE_PIERCE] = 1;
+  }
 
   return ret;
 }
@@ -759,12 +896,12 @@ bool Item::advance_fire_mode()
   if (get_item_class() != ITEM_CLASS_LAUNCHER) {
     return false;
   }
-  Item_type_launcher* launcher = static_cast<Item_type_launcher*>(type);
-  if (launcher->modes.size() <= 1) {
+  std::vector<int> modes = get_modes();
+  if (modes.size() <= 1) {
     return false; // It only has one mode, so we can't change it!
   }
   fire_mode++;
-  if (fire_mode >= launcher->modes.size()) {
+  if (fire_mode >= modes.size()) {
     fire_mode = 0;
   }
   return true;

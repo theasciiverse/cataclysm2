@@ -94,6 +94,8 @@ struct Ranged_attack
   int range;        // Max range of the attack
   int rounds;       // How many rounds are fired?
   int pellets;      // How many pellets included per round?  Mainly for shot.
+  int recoil;       // A gun's recoil: each further round of a burst strays
+                    // further (Asciiverse, 2026)
   Dice variance;    // In 1/10ths of a degree
   int damage       [DAMAGE_MAX];
   int armor_divisor[DAMAGE_MAX];// Times 10; 20 = halve the armor, 5 = double it

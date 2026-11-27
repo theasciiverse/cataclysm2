@@ -200,6 +200,9 @@ bool Data_pool<Item_type>::load_element(std::istream &data,
   } else if (item_category == "container") {
     tmp = new Item_type_container;
 
+  } else if (item_category == "gunmod" || item_category == "gun_mod") {
+    tmp = new Item_type_gunmod;
+
   } else if (item_category == "corpse") {
     tmp = new Item_type_corpse;
 

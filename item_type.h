@@ -25,6 +25,7 @@ enum Item_class
   ITEM_CLASS_BOOK,
   ITEM_CLASS_CONTAINER,
   ITEM_CLASS_CORPSE,
+  ITEM_CLASS_GUNMOD,    // Asciiverse: attached to a launcher (item contents)
   ITEM_CLASS_MAX
 };
 
@@ -177,6 +178,41 @@ public:
   Skill_type skill_used;  // Handguns, shotguns, SMGs, or rifles
   std::vector<int> modes; // Each element is a number of shots
 
+};
+
+/* A gun modification (Asciiverse, 2026): one of the item types Whales listed
+ * as still to come from Cataclysm 1 (docs/todo.txt).  Attached to a launcher,
+ * it sits in the launcher's contents and changes how it fires.  Only one mod
+ * per slot ("sight", "muzzle", "magazine", ...).
+ */
+class Item_type_gunmod : public Item_type
+{
+public:
+  Item_type_gunmod();
+  ~Item_type_gunmod(){}
+
+  virtual Item_class get_class() { return ITEM_CLASS_GUNMOD; }
+  virtual Item_action default_action() { return IACT_APPLY; }
+  virtual std::string get_property_description();
+  virtual bool always_combines() { return false; }
+
+  virtual bool handle_data(std::string ident, std::istream &data);
+
+  bool fits(Item_type_launcher* launcher);
+
+  std::string slot;
+  std::vector<Skill_type> skills; // Launchers it fits, by skill; empty = all
+  int damage;         // Added to each round's damage
+  int accuracy;       // Taken off the variance, in 1/10ths of a degree
+  int recoil;         // Added to the launcher's recoil
+  int range;          // Added to the range
+  int capacity_pct;   // Percent more (or fewer) rounds per reload
+  int reload_pct;     // Percent more (or less) time to reload
+  int fire_pct;       // Percent more (or less) time per shot
+  int add_mode;       // A fire mode (rounds per shot) this adds, or 0
+  int melee_cut;      // Cutting damage added in melee (a bayonet)
+  int melee_pierce;   // Piercing damage added in melee
+  int install_ap;     // Time to attach or take off
 };
 
 class Item_type_food : public Item_type

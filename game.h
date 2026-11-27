@@ -162,6 +162,8 @@ public:
   bool sandbox;                // no faction clock, no countdowns
   bool factions_on;
 /**** Survivor camps - camp.cpp ****/
+  void install_gunmod(Item it);       // gunmod.cpp
+  void unload_launcher(int uid);
   void trade_interface();
   int trade_credit;
   std::string camp_job;   // what the camps asked for, or ""

@@ -12,7 +12,8 @@
   <c=magenta>i<c=/>                        inventory
   <c=magenta>d<c=/>                        drop
   <c=magenta>w<c=/> / <c=magenta>W<c=/> / <c=magenta>T<c=/>                wield / wear / take off
-  <c=magenta>a<c=/>                        apply a tool (the radio, the GPS unit, a flashlight)
+  <c=magenta>a<c=/>                        apply a tool (the radio, the GPS unit, a flashlight),
+                           or a gun mod to put it on a gun
   <c=magenta>e<c=/>                        eat or drink
   <c=magenta>R<c=/>                        read
   <c=magenta>r<c=/> / <c=magenta>(<c=/>                    reload what you hold / reload anything
@@ -48,3 +49,7 @@ In story mode the factions race each other for the Lab.  The radio and anyone yo
 <c=white>The Lab<c=/>
 
 The Lab's blast door needs power, the Control Station's remote release, and a passcard.  Get the power plant running (you'll need a wrench), close the breakers at the Lab's substation, throw the switch at the Control Station, and find one of the four passcards: one in an old bunker, one aboard a wreck on a far shore, two with Lab staff who fled into the towns.  Ask around: people know where.  At the core you can close the seam for good, or, if your faction trusts you, hand the Lab to them and hold it for three days.
+
+<c=white>Gun mods<c=/>
+
+Sights, magazines, muzzle attachments, bayonets and the like turn up in gun shops and military stores.  Apply one (<c=magenta>a<c=/>) to put it on a gun you carry; a gun takes one mod in each slot.  To take a mod off again, or to take the rounds out, look at the gun in your inventory and unload it (<c=magenta>U<c=/>).  A burst strays more with every round: a compensator or a muzzle brake keeps it on target.

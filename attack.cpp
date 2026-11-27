@@ -289,6 +289,7 @@ Ranged_attack::Ranged_attack()
   range = 0;
   rounds = 1;
   pellets = 1;
+  recoil = 0;
   for (int i = 0; i < DAMAGE_MAX; i++) {
     damage[i] = 0;
     armor_divisor[i] = 10;

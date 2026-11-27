@@ -2210,6 +2210,178 @@ done
 
 # END Launchers
 
+# Gun mods (Asciiverse, 2026): one of the item types Whales listed as still to
+# come from Cataclysm 1 (docs/todo.txt).  Apply one to put it on a gun; unload
+# the gun to take it off.  One mod to a slot.  "fits:" names the guns it goes
+# on by their skill (or "all").  accuracy: is taken off the gun's spread, in
+# tenths of a degree; capacity:, reload: and fire_time: are percentages;
+# recoil: makes the later rounds of a burst stray more or less.
+
+gunmod
+  name: red dot sight
+  description:
+    A reflex sight with a lit dot that sits wherever the gun points.  Quick to
+    aim with and forgiving of a hurried shot.
+  done
+  glyph: + red black
+  weight: 3
+  volume: 3
+  slot: sight
+  fits: handguns shotguns SMGs rifles
+  accuracy: 6
+done
+
+gunmod
+  name: rifle scope
+  description:
+    A magnifying telescopic sight.  Shots go where you mean them to, a long way
+    off, if you take your time over them.
+  done
+  glyph: + dkgray black
+  weight: 8
+  volume: 8
+  slot: sight
+  fits: rifles
+  accuracy: 15
+  range: 6
+  fire_time: 25
+done
+
+gunmod
+  name: laser sight
+  description:
+    A small laser that clips under the barrel and puts a red point on the
+    target.  Not as steady as a proper sight, but it leaves the sight free.
+  done
+  glyph: + ltred black
+  weight: 2
+  volume: 2
+  slot: rail
+  fits: handguns SMGs
+  accuracy: 4
+done
+
+gunmod
+  name: bayonet
+  description:
+    A blade that fixes under the muzzle of a long gun, for when the rounds run
+    out and the dead are still coming.
+  done
+  glyph: + ltgray black
+  weight: 7
+  volume: 5
+  slot: rail
+  fits: shotguns rifles
+  melee_cut: 10
+  melee_pierce: 6
+done
+
+gunmod
+  name: compensator
+  description:
+    A muzzle attachment that vents the gas upward and sideways to keep the
+    barrel from climbing in a burst.
+  done
+  glyph: + ltblue black
+  weight: 3
+  volume: 2
+  slot: muzzle
+  fits: handguns SMGs rifles
+  recoil: -3
+done
+
+gunmod
+  name: muzzle brake
+  description:
+    A heavy, slotted brake for the end of a rifle or shotgun barrel.  It tames
+    the kick of each shot at the cost of a louder report.
+  done
+  glyph: + blue black
+  weight: 5
+  volume: 3
+  slot: muzzle
+  fits: shotguns rifles
+  recoil: -5
+done
+
+gunmod
+  name: shotgun choke
+  description:
+    A choke tube that narrows the end of a shotgun barrel, holding the pattern
+    of shot tighter for longer.
+  done
+  glyph: + brown black
+  weight: 2
+  volume: 2
+  slot: muzzle
+  fits: shotguns
+  accuracy: 10
+  range: 2
+done
+
+gunmod
+  name: match barrel
+  description:
+    A precisely machined replacement barrel.  Rounds leave it straighter and a
+    little faster than from the barrel it replaces.
+  done
+  glyph: + white black
+  weight: 10
+  volume: 6
+  slot: barrel
+  fits: handguns rifles
+  accuracy: 5
+  damage: 2
+  install_time: 1500
+done
+
+gunmod
+  name: extended magazine
+  description:
+    A longer magazine that holds half again as many rounds as the standard
+    one, a little slower to swap.
+  done
+  glyph: + yellow black
+  weight: 4
+  volume: 4
+  slot: magazine
+  fits: handguns SMGs rifles
+  capacity: 50
+  reload: 10
+done
+
+gunmod
+  name: drum magazine
+  description:
+    A heavy drum that doubles what a gun holds between reloads.  Filling it
+    takes a while.
+  done
+  glyph: + ltgray black
+  weight: 18
+  volume: 12
+  slot: magazine
+  fits: SMGs rifles shotguns
+  capacity: 100
+  reload: 60
+done
+
+gunmod
+  name: burst conversion kit
+  description:
+    A replacement trigger group that adds a three-round burst to a gun that
+    never had one.  Hold on tight.
+  done
+  glyph: + ltred black
+  weight: 3
+  volume: 2
+  slot: trigger
+  fits: handguns rifles
+  add_mode: 3
+  install_time: 2000
+done
+
+# END Gun mods
+
 # Food
 
 # Note that "food" and "water" values are measured in 6 minutes (AKA 1/10 of an

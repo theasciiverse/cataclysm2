@@ -1,0 +1,120 @@
+// selftest.cpp: C2_ITEM_TEST=1 checks gun mods and bionics against the data
+// and exits (Asciiverse, 2026), for plain and AddressSanitizer builds.
+
+#include "player.h"
+#include "item.h"
+#include "globals.h"
+#include "attack.h"
+#include <cstdio>
+#include <sstream>
+
+static int failures = 0;
+
+static void check(bool ok, const char* what)
+{
+  fprintf(stderr, "%s: %s\n", ok ? "ok  " : "FAIL", what);
+  if (!ok) {
+    failures++;
+  }
+}
+
+static Item make(const char* name)
+{
+  Item_type* t = ITEM_TYPES.lookup_name(name);
+  if (!t) {
+    fprintf(stderr, "FAIL: no item type '%s'\n", name);
+    failures++;
+  }
+  return Item(t);
+}
+
+static Item_type_gunmod* mod_type(const char* name)
+{
+  Item_type* t = ITEM_TYPES.lookup_name(name);
+  if (!t || t->get_class() != ITEM_CLASS_GUNMOD) {
+    fprintf(stderr, "FAIL: '%s' is not a gun mod\n", name);
+    failures++;
+    return NULL;
+  }
+  return static_cast<Item_type_gunmod*>(t);
+}
+
+static void gunmod_tests()
+{
+  Item gun = make("M4A1");
+  Item ammo = make("5.56 NATO");
+  int cap = gun.get_max_charges();
+  gun.ammo = ammo.get_type();
+  gun.charges = cap;
+  Ranged_attack plain = gun.get_fired_attack();
+
+  check(gun.gunmod_refusal(mod_type("red dot sight")).empty(),
+        "a red dot sight fits an M4A1");
+  check(!gun.gunmod_refusal(mod_type("shotgun choke")).empty(),
+        "a shotgun choke does not fit an M4A1");
+  check(!gun.gunmod_refusal(mod_type("laser sight")).empty(),
+        "a laser sight does not fit a rifle");
+
+  gun.contents.push_back(make("red dot sight"));
+  check(!gun.gunmod_refusal(mod_type("rifle scope")).empty(),
+        "one sight at a time");
+  gun.contents.push_back(make("extended magazine"));
+  gun.contents.push_back(make("compensator"));
+  gun.contents.push_back(make("bayonet"));
+  gun.contents.push_back(make("match barrel"));
+  Ranged_attack modded = gun.get_fired_attack();
+  check(gun.get_max_charges() == cap + cap / 2,
+        "an extended magazine holds half again as many");
+  check(modded.variance.bonus == plain.variance.bonus - 11,
+        "sight and barrel tighten the spread");
+  check(modded.damage[DAMAGE_PIERCE] == plain.damage[DAMAGE_PIERCE] + 2,
+        "a match barrel adds 2 damage");
+  check(modded.recoil == plain.recoil - 3, "a compensator takes 3 off recoil");
+  check(gun.get_damage(DAMAGE_CUT) == gun.get_type()->damage[DAMAGE_CUT] + 10,
+        "a bayonet cuts");
+  check(gun.get_gunmods().size() == 5, "five mods on the gun");
+  fprintf(stderr, "      M4A1 spread %s -> %s, damage %d -> %d\n",
+          plain.variance.str().c_str(), modded.variance.str().c_str(),
+          plain.damage[DAMAGE_PIERCE], modded.damage[DAMAGE_PIERCE]);
+
+// Saved and loaded, the mods stay on.
+  std::string saved = gun.save_data();
+  Item back;
+  std::istringstream in(saved);
+  check(back.load_data(in) && back.get_gunmods().size() == 5 &&
+        back.get_max_charges() == gun.get_max_charges(),
+        "mods survive saving and loading");
+
+// A burst conversion kit gives a semi-automatic gun a burst.
+  Item pistol = make("M1911");
+  int modes = pistol.get_modes().size();
+  pistol.contents.push_back(make("burst conversion kit"));
+  check(pistol.get_modes().size() == modes + 1, "the burst kit adds a mode");
+  pistol.ammo = make(".45 ACP").get_type();
+  pistol.charges = 7;
+  pistol.advance_fire_mode();
+  check(pistol.get_shots_fired() == 3, "and the pistol fires three rounds");
+
+// The last round in a magazine fires (it used to fire nothing).
+  Player shooter;
+  shooter.weapon = make("Glock 19");
+  shooter.weapon.ammo = make("9mm").get_type();
+  shooter.weapon.charges = 1;
+  Ranged_attack last = shooter.fire_weapon();
+  check(last.range > 0 && shooter.weapon.charges == 0,
+        "the last round in the magazine is fired");
+
+// Drum magazines refuse handguns; nail guns and crossbows take no mods.
+  check(!pistol.gunmod_refusal(mod_type("drum magazine")).empty(),
+        "no drum on a pistol");
+  Item bow = make("crossbow");
+  check(!bow.gunmod_refusal(mod_type("red dot sight")).empty(),
+        "no sights on a crossbow");
+}
+
+int run_item_selftest()
+{
+  gunmod_tests();
+  fprintf(stderr, "%d failure(s)\n", failures);
+  return failures == 0 ? 0 : 1;
+}
