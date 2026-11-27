@@ -22,6 +22,7 @@ Player::Player()
   name = "Whales";
   male = true;
   profession = NULL;
+  power = 0;
   for (int i = 0; i < HP_PART_MAX; i++) {
     current_hp[i] = 100;
     max_hp[i] = 100;
@@ -692,6 +693,12 @@ int Player::get_armor(Damage_type damtype, Body_part part)
           break;
       }
     }
+  }
+// Subdermal plating covers everything (bionics.cpp)
+  switch (damtype) {
+    case DAMAGE_BASH:   ret += bionic_value(BIONIC_ARMOR_BASH);   break;
+    case DAMAGE_CUT:    ret += bionic_value(BIONIC_ARMOR_CUT);    break;
+    case DAMAGE_PIERCE: ret += bionic_value(BIONIC_ARMOR_PIERCE); break;
   }
   return ret;
 }

@@ -145,13 +145,14 @@ tile: " = bulletproof glass
 tile: r = server rack
 tile: m = machinery
 tile: Q = trade counter
+tile: O = operating table
 items: 40 . = w:3 batteries / w:2 processor / w:2 flashlight / w:1 first aid kit / w:1 data cable
 map:
 .FFFFFFFFFFFFFFFFFFFFFF..
 .F,,,,,,,,,,,,,,,,,,,,F..
 .F,###"""####"""###,,,F..
 .F,#rr.........mm.#,,,F..
-.F,#.............m#,,,F..
+.F,#.........O...m#,,,F..
 .F,#..Q...........#,,,F..
 .F,#rr............#,,,F..
 .F,####'#####'#####,,,F..

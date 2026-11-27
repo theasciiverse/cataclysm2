@@ -60,7 +60,10 @@ void Player::body_upkeep()
   if (GAME.minute_timer(interval) && hunger < 480 && thirst < 240) {
     for (int i = HP_PART_HEAD; i < HP_PART_MAX; i++) {
       if (current_hp[i] > 0 && current_hp[i] < max_hp[i]) {
-        current_hp[i]++;
+        current_hp[i] += 1 + bionic_value(BIONIC_HEAL);
+        if (current_hp[i] > max_hp[i]) {
+          current_hp[i] = max_hp[i];
+        }
       }
     }
   }
@@ -130,6 +133,23 @@ bool Game::water_interaction(Tripoint pos)
   bool salt  = (ter == "shallow salt water" || ter == "deep salt water");
   if (!fresh && !salt) {
     return false;
+  }
+  if (salt && player->has_bionic_special("water_filter")) {
+// The filtration bionic makes sea water drinkable (bionics.cpp).
+    if (!query_yn("Salt water.  Drink it through your filtration bionic?")) {
+      return true;
+    }
+    if (player->thirst <= 0) {
+      add_msg("You're not thirsty.");
+    } else {
+      player->thirst -= 90;
+      if (player->thirst < player->get_thirst_minimum()) {
+        player->thirst = player->get_thirst_minimum();
+      }
+      add_msg("Your filters hum, and the sea water goes down clean.");
+      player->use_ap(400);
+    }
+    return true;
   }
   if (salt) {
     popup("Salt water.  Drinking it would only make you thirstier.");

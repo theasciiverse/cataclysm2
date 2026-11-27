@@ -347,6 +347,83 @@ bool Item_type_gunmod::handle_data(std::string ident, std::istream &data)
   return true;
 }
 
+Item_type_bionic::Item_type_bionic()
+{
+  for (int i = 0; i < BIONIC_VALUE_MAX; i++) {
+    values[i] = 0;
+  }
+  difficulty = 5;
+  active_cost = 0;
+}
+
+std::string Item_type_bionic::short_name()
+{
+  std::string ret = get_name();
+  size_t pos = ret.rfind(" bionic");
+  if (pos != std::string::npos && pos + 7 == ret.size()) {
+    ret = ret.substr(0, pos);
+  }
+  return ret;
+}
+
+std::string Item_type_bionic::get_property_description()
+{
+  std::stringstream ret;
+  ret << "<c=white>Bionic module<c=/>, difficulty " << difficulty << std::endl;
+  if (!effect_text.empty()) {
+    ret << "<c=ltgreen>" << effect_text << "<c=/>" << std::endl;
+  }
+  if (!active.empty()) {
+    ret << "<c=yellow>Used from the bionics menu (p), " << active_cost <<
+           " power a time.<c=/>" << std::endl;
+  }
+  ret << "Apply it to install it.  Surgery goes far better with skill in " <<
+         "first aid and electronics, and on a proper operating table." <<
+         std::endl;
+  return ret.str();
+}
+
+bool Item_type_bionic::handle_data(std::string ident, std::istream &data)
+{
+  std::string junk;
+  const char* keys[BIONIC_VALUE_MAX] = { "strength:", "dexterity:",
+    "intelligence:", "perception:", "move_speed:", "armor_bash:",
+    "armor_cut:", "armor_pierce:", "power:", "hunger:", "thirst:",
+    "healing:", "night_vision:" };
+  for (int i = 0; i < BIONIC_VALUE_MAX; i++) {
+    if (ident == keys[i]) {
+      data >> values[i];
+      std::getline(data, junk);
+      return true;
+    }
+  }
+  if (ident == "difficulty:") {
+    data >> difficulty;
+    std::getline(data, junk);
+
+  } else if (ident == "special:") {
+    std::string line, word;
+    std::getline(data, line);
+    std::istringstream ss(line);
+    while (ss >> word) {
+      specials.push_back(no_caps(word));
+    }
+
+  } else if (ident == "active:") {
+    data >> active >> active_cost;
+    active = no_caps(active);
+    std::getline(data, junk);
+
+  } else if (ident == "effect:") {
+    std::getline(data, effect_text);
+    effect_text = trim(effect_text);
+
+  } else if (ident != "done") {
+    return false;
+  }
+  return true;
+}
+
 Item_type_food::Item_type_food()
 {
   food = 0;
@@ -1061,6 +1138,7 @@ std::string item_class_name(Item_class iclass, bool plural)
     case ITEM_CLASS_CONTAINER:  return (plural ? "Containers" : "Container" );
     case ITEM_CLASS_CORPSE:     return (plural ? "Corpses"    : "Corpse"    );
     case ITEM_CLASS_GUNMOD:     return (plural ? "Gun mods"   : "Gun mod"   );
+    case ITEM_CLASS_BIONIC:     return (plural ? "Bionics"    : "Bionic"    );
 
     case ITEM_CLASS_MAX:        return "BUG - ITEM_CLASS_MAX";
     default:                    return "BUG - Unnamed Item_class";

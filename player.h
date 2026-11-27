@@ -83,6 +83,14 @@ public:
   void clothing_interface();
   void missions_interface();
 
+// Bionics (bionics.cpp)
+  virtual int  bionic_value(Bionic_value v);
+  virtual bool has_bionic_special(std::string special);
+  bool has_bionic(Item_type_bionic* type);
+  int  max_power();
+  std::vector<Item_type_bionic*> bionics;
+  int power;
+
 // Values
   int current_hp[HP_PART_MAX];
   int max_hp    [HP_PART_MAX];

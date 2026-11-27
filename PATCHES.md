@@ -294,3 +294,25 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
   systems below log what they do (`gamelog.cpp`).
 - **Testing**: `C2_ITEM_TEST=1` checks gun mods and bionics against the
   data and exits (`selftest.cpp`).
+- **Bionics** (`bionics.cpp`, `Item_type_bionic`, item category `bionic`):
+  the other Cataclysm 1 item type in Whales' list ("CBMs"). Thirteen
+  modules: power storage, battery port, metabolic interchange, repair
+  nanobots, subdermal plating, muscle augmentation, reflex enhancer,
+  targeting implant, neural coprocessor, low-light eyes, water filtration,
+  efficient digestion and an adrenal pump. Applying one is surgery: the
+  chance comes from first aid, electronics and intelligence against the
+  module's difficulty, and much better beside an operating table (new
+  terrain, in the Lab's new medical bay, the Scientists' station and the
+  hospitals); failing ruins the module and cuts the torso. Installed
+  bionics are saved with the player (`Bionic:` and `Power:` lines; older
+  saves load with none). Passive ones add to stats, speed, armour on every
+  body part, the hunger and thirst intervals, natural healing and sight in
+  the dark, or let you drink sea water; active ones are used from the new
+  bionics menu (`p`, `data/keybindings.txt`) for power, which the HUD's
+  Power line (there, unused, since Whales' alpha) now shows. The menu
+  charges power from batteries through a battery port. Bionics turn up in
+  the Lab and hospitals (`items_bionics`), and the Scientists sell some to
+  members. Test mode's debug menu gains `B` (every bionic, full power,
+  half HP).
+- Item data: a bionic's speed is `move_speed:`, since `speed:` is already
+  an item's attack speed.

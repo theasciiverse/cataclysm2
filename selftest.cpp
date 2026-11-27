@@ -112,9 +112,92 @@ static void gunmod_tests()
         "no sights on a crossbow");
 }
 
+static Item_type_bionic* bionic_type(const char* name)
+{
+  Item_type* t = ITEM_TYPES.lookup_name(name);
+  if (!t || t->get_class() != ITEM_CLASS_BIONIC) {
+    fprintf(stderr, "FAIL: '%s' is not a bionic\n", name);
+    failures++;
+    return NULL;
+  }
+  return static_cast<Item_type_bionic*>(t);
+}
+
+int bionic_install_chance(Player* p, Item_type_bionic* bio, bool table);
+
+static void bionic_tests()
+{
+  Player p;
+  Stats before = p.get_stats_mod();
+  int speed = p.get_speed();
+  int armor = p.get_armor(DAMAGE_CUT, BODY_PART_TORSO);
+  int sight = p.sight_range(1);
+  check(p.max_power() == 0, "no power without bionics");
+
+  const char* all[] = { "power storage bionic", "battery port bionic",
+    "metabolic interchange bionic", "repair nanobots bionic",
+    "subdermal plating bionic", "muscle augmentation bionic",
+    "reflex enhancer bionic", "targeting implant bionic",
+    "neural coprocessor bionic", "low-light eyes bionic",
+    "water filtration bionic", "efficient digestion bionic",
+    "adrenal pump bionic", NULL };
+  for (int i = 0; all[i]; i++) {
+    Item_type_bionic* b = bionic_type(all[i]);
+    if (b) {
+      check(!b->effect_text.empty(), all[i]);
+    }
+  }
+
+  p.bionics.push_back(bionic_type("power storage bionic"));
+  p.bionics.push_back(bionic_type("battery port bionic"));
+  p.bionics.push_back(bionic_type("muscle augmentation bionic"));
+  p.bionics.push_back(bionic_type("reflex enhancer bionic"));
+  p.bionics.push_back(bionic_type("subdermal plating bionic"));
+  p.bionics.push_back(bionic_type("low-light eyes bionic"));
+  p.bionics.push_back(bionic_type("water filtration bionic"));
+  p.power = 60;
+  Stats after = p.get_stats_mod();
+  check(p.max_power() == 125, "power storage and battery port hold 125");
+  check(after.strength == before.strength + 2, "muscles add 2 strength");
+  check(after.dexterity == before.dexterity + 2, "reflexes add 2 dexterity");
+  fprintf(stderr, "      speed %d -> %d\n", speed, p.get_speed());
+  check(p.get_speed() == speed + 5 - 3, "reflexes +5 and plating -3 speed");
+  check(p.get_armor(DAMAGE_CUT, BODY_PART_TORSO) == armor + 4,
+        "plating adds 4 cut armour");
+  check(p.get_armor(DAMAGE_BASH, BODY_PART_LEFT_FOOT) >= 3,
+        "plating covers the feet too");
+  check(sight < 6 && p.sight_range(1) == 6, "low-light eyes see 6 in the dark");
+  check(p.has_bionic_special("water_filter") &&
+        p.has_bionic_special("battery_port") &&
+        !p.has_bionic_special("nothing"), "specials");
+
+  std::string saved = p.save_data();
+  Player back;
+  std::istringstream in(saved);
+  check(back.load_data(in) && back.bionics.size() == 7 && back.power == 60,
+        "bionics and power survive saving and loading");
+
+  Item_type_bionic* hard = bionic_type("neural coprocessor bionic");
+  Item_type_bionic* easy = bionic_type("power storage bionic");
+  p.stats.intelligence = 9;     // an ordinary survivor
+  back.stats.intelligence = 9;
+  int bare = bionic_install_chance(&p, hard, false);
+  int table = bionic_install_chance(&p, hard, true);
+  check(table > bare, "an operating table helps");
+  check(bionic_install_chance(&p, easy, false) > bare, "easier is likelier");
+  p.skills.set_level(SKILL_FIRST_AID, 5);
+  p.skills.set_level(SKILL_ELECTRONICS, 4);
+  check(bionic_install_chance(&p, hard, true) > table, "skill helps");
+  fprintf(stderr, "      chances: easy bare %d%%, hard bare %d%%, hard table "
+          "%d%%, hard table skilled %d%%\n",
+          bionic_install_chance(&back, easy, false), bare, table,
+          bionic_install_chance(&p, hard, true));
+}
+
 int run_item_selftest()
 {
   gunmod_tests();
+  bionic_tests();
   fprintf(stderr, "%d failure(s)\n", failures);
   return failures == 0 ? 0 : 1;
 }

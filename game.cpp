@@ -556,6 +556,11 @@ there.<c=/>", map->get_name(player->pos).c_str());
         if (examine_lab_machinery(examine)) {
           break;
         }
+        if (map->get_name(examine) == "operating table") {
+          popup("An operating table, with its lamps and straps.  Surgery \
+goes far better on one: apply a bionic module while you stand beside it.");
+          break;
+        }
         if (map->get_name(examine) == "trade counter") {
           trade_interface();
           break;
@@ -650,6 +655,10 @@ there.<c=/>", map->get_name(examine).c_str());
             install_gunmod(it);
             break;
           }
+          if (it.get_item_class() == ITEM_CLASS_BIONIC) {
+            install_bionic(it);
+            break;
+          }
           add_msg( player->apply_item_message(it) );
           player->apply_item_uid(it.get_uid());
           break;
@@ -734,6 +743,10 @@ there.<c=/>", map->get_name(examine).c_str());
         case IACT_APPLY:
           if (it.get_item_class() == ITEM_CLASS_GUNMOD) {
             install_gunmod(it);
+            break;
+          }
+          if (it.get_item_class() == ITEM_CLASS_BIONIC) {
+            install_bionic(it);
             break;
           }
 // Need to redraw the map
@@ -860,6 +873,10 @@ there.<c=/>", map->get_name(examine).c_str());
       } else {
         debug_command();
       }
+      break;
+
+    case IACTION_BIONICS:
+      bionics_menu();
       break;
 
     case IACTION_SLEEP:
@@ -1736,6 +1753,8 @@ void Game::update_hud()
   i_hud.set_data("hp_r_arm", player->hp_text(HP_PART_RIGHT_ARM) );
   i_hud.set_data("hp_l_leg", player->hp_text(HP_PART_LEFT_LEG ) );
   i_hud.set_data("hp_r_leg", player->hp_text(HP_PART_RIGHT_LEG) );
+  i_hud.set_data("power_current", player->power);
+  i_hud.set_data("power_max", player->max_power());
   
 //debugmsg("Offset %d\n%s", i_hud.get_int("text_messages"), i_hud.get_str("text_messages").c_str());
   i_hud.draw(w_hud);
@@ -1906,6 +1925,23 @@ substation, military outpost):");
       player->pos = Tripoint(SUBMAP_SIZE * (MAP_SIZE / 2) + SUBMAP_SIZE / 2,
                              SUBMAP_SIZE * (MAP_SIZE / 2) + SUBMAP_SIZE - 2, 0);
       add_msg("You are at %s [%d:%d].", name.c_str(), best.x, best.y);
+    } break;
+
+    case DEBUG_ACTION_BIONIC_TEST: {
+// Every bionic, full power, and some wounds to mend (bionics.cpp)
+      player->bionics.clear();
+      for (std::list<Item_type*>::iterator it = ITEM_TYPES.instances.begin();
+           it != ITEM_TYPES.instances.end(); it++) {
+        if ((*it)->get_class() == ITEM_CLASS_BIONIC) {
+          player->bionics.push_back(static_cast<Item_type_bionic*>(*it));
+        }
+      }
+      player->power = player->max_power();
+      for (int i = 0; i < HP_PART_MAX; i++) {
+        player->current_hp[i] = player->max_hp[i] / 2;
+      }
+      add_msg("%d bionics, %d power, half your HP.",
+              int(player->bionics.size()), player->power);
     } break;
 
     case DEBUG_ACTION_FACTION_TEST: {

@@ -1126,3 +1126,14 @@ name: lab remote switch
   glyph: & ltcyan black
   movecost: 0
 done
+
+# An operating table (Asciiverse, 2026): in hospitals, the Lab and the
+# Scientists' station.  Installing a bionic beside one goes far better
+# (bionics.cpp).
+name: operating table
+  glyph: _ white black
+  movecost: 0
+  height: 30
+  hp: 200
+  destroy: rubble
+done

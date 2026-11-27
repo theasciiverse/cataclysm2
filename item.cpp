@@ -454,6 +454,7 @@ std::vector<Item_action> Item::get_applicable_actions()
       ret.push_back(IACT_BUTCHER);
       break;
     case ITEM_CLASS_GUNMOD:
+    case ITEM_CLASS_BIONIC:
       ret.push_back(IACT_APPLY);
       break;
   }

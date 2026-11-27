@@ -19,6 +19,9 @@ tile: ' = closed door
 tile: " = bulletproof glass
 items: 30 . = w:3 first aid kit / w:3 bandages / w:2 batteries / w:1 flashlight / w:2 data cable / w:2 processor
 items: 60 r = w:3 processor / w:3 RAM / w:3 data cable
+tile: O = operating table
+tile: b = floor
+item_group: 45 b = items_bionics
 map:
 ,,,,,,,,,,,,,,,,,,,,,,,,,
 ,#######################,
@@ -34,7 +37,7 @@ map:
 ,#.....#.........#.....#,
 ,####'###.......###'####,
 ,#.......#.....#.......#,
-,#.......#.....#.......#,
+,#.O.bb..#.....#.......#,
 ,#..m....'.....'....m..#,
 ,#.......#.....#.......#,
 ,#########.....#########,

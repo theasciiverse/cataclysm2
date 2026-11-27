@@ -26,6 +26,7 @@ enum Item_class
   ITEM_CLASS_CONTAINER,
   ITEM_CLASS_CORPSE,
   ITEM_CLASS_GUNMOD,    // Asciiverse: attached to a launcher (item contents)
+  ITEM_CLASS_BIONIC,    // Asciiverse: installed in the player's body
   ITEM_CLASS_MAX
 };
 
@@ -213,6 +214,53 @@ public:
   int melee_cut;      // Cutting damage added in melee (a bayonet)
   int melee_pierce;   // Piercing damage added in melee
   int install_ap;     // Time to attach or take off
+};
+
+/* A bionic (Asciiverse, 2026): the other Cataclysm 1 item type ("CBMs") in
+ * Whales' list (docs/todo.txt).  A module is installed into the body by
+ * applying it (bionics.cpp); after that it is no item, but a part of the
+ * player.  Most work all the time; some are used from the bionics menu and
+ * cost power.
+ */
+enum Bionic_value
+{
+  BIONIC_STR = 0,
+  BIONIC_DEX,
+  BIONIC_INT,
+  BIONIC_PER,
+  BIONIC_SPEED,
+  BIONIC_ARMOR_BASH,
+  BIONIC_ARMOR_CUT,
+  BIONIC_ARMOR_PIERCE,
+  BIONIC_POWER,       // Power it stores
+  BIONIC_HUNGER,      // Minutes added between each point of hunger
+  BIONIC_THIRST,      // Minutes added between each point of thirst
+  BIONIC_HEAL,        // Extra HP each time the body heals on its own
+  BIONIC_SIGHT,       // How far we see however dark it is
+  BIONIC_VALUE_MAX
+};
+
+class Item_type_bionic : public Item_type
+{
+public:
+  Item_type_bionic();
+  ~Item_type_bionic(){}
+
+  virtual Item_class get_class() { return ITEM_CLASS_BIONIC; }
+  virtual Item_action default_action() { return IACT_APPLY; }
+  virtual std::string get_property_description();
+  virtual bool always_combines() { return false; }
+
+  virtual bool handle_data(std::string ident, std::istream &data);
+
+  std::string short_name();     // "repair nanobots bionic" -> "repair nanobots"
+
+  int values[BIONIC_VALUE_MAX];
+  std::vector<std::string> specials;  // "water_filter", "battery_port"
+  int difficulty;   // 1 to 10: how hard it is to install
+  std::string active;   // "", "repair", "metabolism"
+  int active_cost;      // Power used each time it's used
+  std::string effect_text;  // One line for the bionics menu
 };
 
 class Item_type_food : public Item_type

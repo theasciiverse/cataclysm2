@@ -304,6 +304,8 @@ void Entity::start_turn()
   if (has_trait(TRAIT_CAMEL)) {
     thirst_interval += 2;
   }
+  hunger_interval += bionic_value(BIONIC_HUNGER);
+  thirst_interval += bionic_value(BIONIC_THIRST);
   if (GAME.minute_timer(hunger_interval)) {
     hunger++;
   }
@@ -421,6 +423,7 @@ int Entity::get_speed()
   if (has_trait(TRAIT_QUICK)) {
     ret = ret + (ret + 19) / 20; // "+ 19" means we always round up.
   }
+  ret += bionic_value(BIONIC_SPEED);
   return ret;
 }
 
@@ -434,6 +437,10 @@ Stats Entity::get_stats_mod()
   for (int i = 0; i < effects.size(); i++) {
     ret += effects[i].stats_mod();
   }
+  ret.strength     += bionic_value(BIONIC_STR);
+  ret.dexterity    += bionic_value(BIONIC_DEX);
+  ret.intelligence += bionic_value(BIONIC_INT);
+  ret.perception   += bionic_value(BIONIC_PER);
 
   return ret;
 }
@@ -983,6 +990,10 @@ int Entity::sight_range(int light_level)
   if (has_trait(TRAIT_MYOPIC) && ret > 6 &&
       !is_wearing_item_flag(ITEM_FLAG_GLASSES)) {
     ret = 6;
+  }
+  int bionic_sight = bionic_value(BIONIC_SIGHT);   // low-light eyes
+  if (ret < bionic_sight) {
+    ret = bionic_sight;
   }
   return ret;
 }

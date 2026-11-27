@@ -109,6 +109,9 @@ public:
   virtual void gain_action_points();
   nc_color     get_speed_color();
   virtual int  get_speed();
+// Bionics (Asciiverse, 2026): only the player has any (bionics.cpp)
+  virtual int  bionic_value(Bionic_value v) { return 0; }
+  virtual bool has_bionic_special(std::string special) { return false; }
   std::map<std::string,int> get_speed_modifiers();
 
   Stats get_stats_mod(); // From hunger/thirst/fatigue, status effects, etc

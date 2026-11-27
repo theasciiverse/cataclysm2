@@ -163,6 +163,9 @@ public:
   bool factions_on;
 /**** Survivor camps - camp.cpp ****/
   void install_gunmod(Item it);       // gunmod.cpp
+  void install_bionic(Item it);       // bionics.cpp
+  void bionics_menu();
+  void use_bionic(Item_type_bionic* bio);
   void unload_launcher(int uid);
   void trade_interface();
   int trade_credit;

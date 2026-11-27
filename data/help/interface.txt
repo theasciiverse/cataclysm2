@@ -13,11 +13,12 @@
   <c=magenta>d<c=/>                        drop
   <c=magenta>w<c=/> / <c=magenta>W<c=/> / <c=magenta>T<c=/>                wield / wear / take off
   <c=magenta>a<c=/>                        apply a tool (the radio, the GPS unit, a flashlight),
-                           or a gun mod to put it on a gun
+                           a gun mod to put it on a gun, or a bionic to install it
   <c=magenta>e<c=/>                        eat or drink
   <c=magenta>R<c=/>                        read
   <c=magenta>r<c=/> / <c=magenta>(<c=/>                    reload what you hold / reload anything
   <c=magenta>t<c=/> / <c=magenta>f<c=/> / <c=magenta>F<c=/>                throw / fire / change fire mode
+  <c=magenta>p<c=/>                        your bionics, and their power
   <c=magenta>$<c=/>                        sleep
   <c=magenta>:<c=/> or <c=magenta>M<c=/>                   the island map
   <c=magenta>@<c=/> / <c=magenta>K<c=/>                    your status / your skills
@@ -53,3 +54,7 @@ The Lab's blast door needs power, the Control Station's remote release, and a pa
 <c=white>Gun mods<c=/>
 
 Sights, magazines, muzzle attachments, bayonets and the like turn up in gun shops and military stores.  Apply one (<c=magenta>a<c=/>) to put it on a gun you carry; a gun takes one mod in each slot.  To take a mod off again, or to take the rounds out, look at the gun in your inventory and unload it (<c=magenta>U<c=/>).  A burst strays more with every round: a compensator or a muzzle brake keeps it on target.
+
+<c=white>Bionics<c=/>
+
+Bionic modules are rare: the Lab's people used them, hospitals kept a few, and the Scientists sell them to their own.  Apply one (<c=magenta>a<c=/>) to install it, which is surgery on yourself: skill in first aid and electronics helps a great deal, and so does standing beside an operating table.  A failed operation ruins the module and hurts.  Most bionics work all the time; some are used from the bionics menu (<c=magenta>p<c=/>) and cost power, which power storage holds.  A battery port charges it from ordinary batteries.

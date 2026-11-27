@@ -2382,6 +2382,206 @@ done
 
 # END Gun mods
 
+# Bionics (Asciiverse, 2026): Cataclysm 1's CBMs, the other item type in
+# Whales' list of those still to come (docs/todo.txt).  Apply a module to
+# install it (bionics.cpp); difficulty: is how hard the surgery is, 1 to 10.
+# Values a bionic adds while installed: strength:, dexterity:,
+# intelligence:, perception:, move_speed:, armor_bash:, armor_cut:,
+# armor_pierce:, power: (power it stores), hunger: and thirst: (minutes
+# added between each point), healing: (extra HP when the body heals),
+# night_vision: (how far you see however dark).  special: water_filter,
+# battery_port.  active: <kind> <power> makes it usable from the bionics
+# menu: repair, metabolism or adrenaline.  effect: is the menu's one line.
+
+bionic
+  name: power storage bionic
+  description:
+    A compact bank of cells, built to sit behind the ribs and feed other
+    implants.  On its own it does nothing but hold power.
+  done
+  glyph: ! ltblue black
+  weight: 4
+  volume: 4
+  difficulty: 2
+  power: 100
+  effect: Stores 100 power for your other bionics.
+done
+
+bionic
+  name: battery port bionic
+  description:
+    A discreet socket in the forearm, wired to whatever power storage you
+    carry inside.  Ordinary batteries plug straight into it.
+  done
+  glyph: ! yellow black
+  weight: 2
+  volume: 2
+  difficulty: 3
+  power: 25
+  special: battery_port
+  effect: Charges your power from batteries (bionics menu); stores 25.
+done
+
+bionic
+  name: metabolic interchange bionic
+  description:
+    A thermoelectric lining for the gut that turns what you have eaten into
+    current.  It leaves you hungry.
+  done
+  glyph: ! brown black
+  weight: 3
+  volume: 3
+  difficulty: 4
+  active: metabolism 0
+  effect: Burns some of what you have eaten for 25 power.
+done
+
+bionic
+  name: repair nanobots bionic
+  description:
+    A colony of microscopic machines in the bloodstream that close wounds
+    and knit bone, if they have power to work with.
+  done
+  glyph: ! ltgreen black
+  weight: 2
+  volume: 2
+  difficulty: 6
+  active: repair 25
+  healing: 1
+  effect: Heal 8 HP everywhere for 25 power; you also heal faster.
+done
+
+bionic
+  name: subdermal plating bionic
+  description:
+    Thin, overlapping plates of armour alloy laid under the skin of the whole
+    body.  It makes you a little stiff.
+  done
+  glyph: ! ltgray black
+  weight: 12
+  volume: 6
+  difficulty: 5
+  armor_bash: 3
+  armor_cut: 4
+  armor_pierce: 2
+  move_speed: -3
+  effect: Armour everywhere (bash 3, cut 4, pierce 2); 3 slower.
+done
+
+bionic
+  name: muscle augmentation bionic
+  description:
+    Synthetic muscle fibres woven into your own.  Lifting, carrying and
+    hitting all come easier.
+  done
+  glyph: ! red black
+  weight: 5
+  volume: 4
+  difficulty: 5
+  strength: 2
+  effect: Strength +2.
+done
+
+bionic
+  name: reflex enhancer bionic
+  description:
+    A fast relay spliced into the spinal cord.  The world seems to slow down
+    a little around you.
+  done
+  glyph: ! ltred black
+  weight: 2
+  volume: 2
+  difficulty: 7
+  dexterity: 2
+  move_speed: 5
+  effect: Dexterity +2, 5 faster.
+done
+
+bionic
+  name: targeting implant bionic
+  description:
+    Optic overlays and a rangefinder behind the eyes.  Distances and windage
+    are simply there when you look.
+  done
+  glyph: ! cyan black
+  weight: 1
+  volume: 1
+  difficulty: 6
+  perception: 2
+  effect: Perception +2.
+done
+
+bionic
+  name: neural coprocessor bionic
+  description:
+    A lattice of processors laid over the cortex, with a memory you can trust.
+    The Lab's people wore them.
+  done
+  glyph: ! magenta black
+  weight: 1
+  volume: 1
+  difficulty: 8
+  intelligence: 2
+  effect: Intelligence +2.
+done
+
+bionic
+  name: low-light eyes bionic
+  description:
+    Replacement retinas that gather what little light there is.  Night on
+    the island is a good deal less dark.
+  done
+  glyph: ! green black
+  weight: 1
+  volume: 1
+  difficulty: 5
+  night_vision: 6
+  effect: You see 6 squares however dark it is.
+done
+
+bionic
+  name: water filtration bionic
+  description:
+    A filter and desalinator plumbed into the throat.  The sea around the
+    island stops being a cruel joke.
+  done
+  glyph: ! blue black
+  weight: 3
+  volume: 3
+  difficulty: 3
+  special: water_filter
+  thirst: 1
+  effect: Drink sea water safely; you thirst a little more slowly.
+done
+
+bionic
+  name: efficient digestion bionic
+  description:
+    Enzyme glands that wring more out of every meal.
+  done
+  glyph: ! yellow black
+  weight: 2
+  volume: 2
+  difficulty: 3
+  hunger: 2
+  effect: You get hungry more slowly.
+done
+
+bionic
+  name: adrenal pump bionic
+  description:
+    A gland and reservoir that floods the body with stimulants on command.
+  done
+  glyph: ! ltred black
+  weight: 2
+  volume: 2
+  difficulty: 4
+  active: adrenaline 20
+  effect: A surge of speed and strength for a few minutes, for 20 power.
+done
+
+# END Bionics
+
 # Food
 
 # Note that "food" and "water" values are measured in 6 minutes (AKA 1/10 of an

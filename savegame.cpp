@@ -251,6 +251,12 @@ std::string Player::save_data()
        it++) {
     ret << "Read: " << it->second << " " << it->first << std::endl;
   }
+  for (int i = 0; i < bionics.size(); i++) {
+    ret << "Bionic: " << bionics[i]->name << std::endl;
+  }
+  if (!bionics.empty()) {
+    ret << "Power: " << power << std::endl;
+  }
   ret << Entity::save_data();
   ret << "Done";
   return ret.str();
@@ -292,6 +298,18 @@ bool Player::load_data(std::istream& data)
       int count;
       data >> count;
       chapters_read[ rest_of_line(data) ] = count;
+
+    } else if (ident == "bionic:") {
+      std::string bname = rest_of_line(data);
+      Item_type* t = ITEM_TYPES.lookup_name(bname);
+      if (t && t->get_class() == ITEM_CLASS_BIONIC) {
+        bionics.push_back(static_cast<Item_type_bionic*>(t));
+      } else {
+        debugmsg("Unknown saved bionic '%s'.", bname.c_str());
+      }
+
+    } else if (ident == "power:") {
+      data >> power;
 
     } else if (!load_entity_field(ident, data)) {
       return false;
