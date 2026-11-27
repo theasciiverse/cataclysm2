@@ -17,6 +17,9 @@
 #include "stringfunc.h"
 #include "monster_type.h"
 #include "rng.h"
+#include "files.h"
+#include "map.h"
+#include "gamelog.h"
 #include <sstream>
 #include <cctype>
 
@@ -439,14 +442,11 @@ void Worldmap::place_factions()
   }
 }
 
-/**** A new game: hidden passcards ****/
+/**** The notes' other places: hospital, landing strip, missile silo ****/
 
-// Passcard B lies in the largest town, Passcard D in a house anywhere
-// (Whales' notes; A is in the bunker and C in the wreck, by their maps).
-static void plant_passcards(Game* g)
+// The building at the heart of the largest town (the most others close by).
+static Point largest_town(Worldmap* world)
 {
-  g->planted.clear();
-  Worldmap* world = g->worldmap;
   std::vector<Point> buildings;
   for (int x = 0; x < WORLDMAP_SIZE; x++) {
     for (int y = 0; y < WORLDMAP_SIZE; y++) {
@@ -454,9 +454,6 @@ static void plant_passcards(Game* g)
         buildings.push_back(Point(x, y));
       }
     }
-  }
-  if (buildings.empty()) {
-    return;
   }
   int best = -1, bestn = -1;
   for (int i = 0; i < buildings.size(); i++) {
@@ -471,16 +468,191 @@ static void plant_passcards(Game* g)
       best = i;
     }
   }
+  if (best < 0) {
+    return Point(-1, -1);
+  }
+  return buildings[best];
+}
+
+void Worldmap::place_landmarks()
+{
+  if (islands.count(0) == 0 || islands[0].empty()) {
+    return;
+  }
+  std::vector<Point>& land = islands[0];
+  std::vector<Point> lab = tiles_named(this, "lab");
+  if (lab.empty()) {
+    return;
+  }
+  Point L = lab[0];
+  std::vector<Point> taken;
+  const char* special[] = { "lab", "lab substation", "power plant",
+    "substation", "survivor camp", "raider camp", "cultist shrine",
+    "military outpost", "naturalist commune", "science station", "bunker",
+    "derelict", "control station", NULL };
+  for (int i = 0; special[i]; i++) {
+    std::vector<Point> at = tiles_named(this, special[i]);
+    taken.insert(taken.end(), at.begin(), at.end());
+  }
+  std::vector<Point> open, fields;
+  for (int i = 0; i < land.size(); i++) {
+    Worldmap_tile* t = get_tile(land[i]);
+    if (t && t->terrain && (t->terrain->name == "field" ||
+                            t->terrain->name == "forest")) {
+      open.push_back(land[i]);
+      if (t->terrain->name == "field") {
+        fields.push_back(land[i]);
+      }
+    }
+  }
+  if (open.empty()) {
+    return;
+  }
+  if (fields.empty()) {
+    fields = open;
+  }
+
+// The hospital: on the edge of the largest town, where the sick were
+// brought, and where the dead walk thickest.
+  Point town = largest_town(this);
+  if (town.x >= 0) {
+    Point best(-1, -1);
+    int bestd = 999999;
+    for (int i = 0; i < open.size(); i++) {
+      int d = rl_dist(open[i], town);
+      if (d >= 1 && d < bestd && far_from(open[i], taken, 3)) {
+        bestd = d;
+        best = open[i];
+      }
+    }
+    if (best.x >= 0) {
+      tiles[best.x][best.y].set_terrain("hospital");
+      tiles[best.x][best.y].monsters.clear();
+      add_spawn_to(&(tiles[best.x][best.y]), "zombies", rng(6, 9));
+      taken.push_back(best);
+    }
+  }
+
+// The landing strip: open fields, away from the Lab.
+  for (int tries = 0; tries < 2400; tries++) {
+    Point p = fields[rng(0, fields.size() - 1)];
+    int near = tries < 800 ? 10 : tries < 1600 ? 6 : 3;
+    int apart = tries < 800 ? 6 : tries < 1600 ? 4 : 2;
+    if (rl_dist(p, L) < near || !far_from(p, taken, apart)) {
+      continue;
+    }
+    tiles[p.x][p.y].set_terrain("landing strip");
+    tiles[p.x][p.y].monsters.clear();
+    add_spawn_to(&(tiles[p.x][p.y]), "zombies", rng(2, 4));
+    taken.push_back(p);
+    break;
+  }
+
+// The missile silo: remote, as far from the towns as we can manage.
+  Point silo(-1, -1);
+  int best_score = -999999;
+  for (int tries = 0; tries < 600; tries++) {
+    Point p = open[rng(0, open.size() - 1)];
+    if (rl_dist(p, L) < 8 || !far_from(p, taken, 5)) {
+      continue;
+    }
+    int score = (town.x >= 0 ? rl_dist(p, town) : 0) + rng(0, 6);
+    if (score > best_score) {
+      best_score = score;
+      silo = p;
+    }
+  }
+  for (int tries = 0; silo.x < 0 && tries < 1600; tries++) {
+    Point p = open[rng(0, open.size() - 1)];
+    if (rl_dist(p, L) >= 3 && far_from(p, taken, 2)) {
+      silo = p;
+    }
+  }
+  if (silo.x >= 0) {
+    tiles[silo.x][silo.y].set_terrain("missile silo");
+    tiles[silo.x][silo.y].monsters.clear();
+    add_spawn_to(&(tiles[silo.x][silo.y]), "zombies", rng(4, 6));
+    taken.push_back(silo);
+  }
+}
+
+/**** A new game: hidden passcards ****/
+
+// Whales' notes: Passcard A at the Landing Strip, the Bunker or the Hospital,
+// one of the three; Passcard B at the Missile Silo or in the largest town;
+// Passcard D somewhere anywhere (a building, for us).  C is aboard the wreck,
+// in its map.  Each is hidden when its square first loads (people_turn()).
+static void plant_passcards(Game* g)
+{
+  g->planted.clear();
+  Worldmap* world = g->worldmap;
+  std::vector<Point> buildings;
+  for (int x = 0; x < WORLDMAP_SIZE; x++) {
+    for (int y = 0; y < WORLDMAP_SIZE; y++) {
+      if (is_building(world->get_tile(x, y, false))) {
+        buildings.push_back(Point(x, y));
+      }
+    }
+  }
+  std::vector<Point> a_homes;
+  const char* a_kinds[] = { "bunker", "landing strip", "hospital", NULL };
+  for (int i = 0; a_kinds[i]; i++) {
+    std::vector<Point> at = tiles_named(world, a_kinds[i]);
+    a_homes.insert(a_homes.end(), at.begin(), at.end());
+  }
+  if (!a_homes.empty()) {
+    Planted_item a;
+    a.world = a_homes[rng(0, a_homes.size() - 1)];
+    a.item = "Lab passcard";
+    a.placed = false;
+    g->planted.push_back(a);
+    game_log("passcard A: %s [%d:%d]", world->get_name(a.world.x,
+             a.world.y).c_str(), a.world.x, a.world.y);
+  }
+  std::vector<Point> silo = tiles_named(world, "missile silo");
+  Point town = largest_town(world);
   Planted_item b;
-  b.world = buildings[best];
   b.item = "Lab passcard";
   b.placed = false;
-  g->planted.push_back(b);
-  Planted_item d;
-  d.world = buildings[rng(0, buildings.size() - 1)];
-  d.item = "Lab passcard";
-  d.placed = false;
-  g->planted.push_back(d);
+  b.world = Point(-1, -1);
+  if (!silo.empty() && (town.x < 0 || one_in(2))) {
+    b.world = silo[0];
+  } else if (town.x >= 0) {
+    b.world = town;
+  }
+  if (b.world.x >= 0) {
+    g->planted.push_back(b);
+    game_log("passcard B: %s [%d:%d]", world->get_name(b.world.x,
+             b.world.y).c_str(), b.world.x, b.world.y);
+  }
+  if (!buildings.empty()) {
+    Planted_item d;
+    d.world = buildings[rng(0, buildings.size() - 1)];
+    d.item = "Lab passcard";
+    d.placed = false;
+    g->planted.push_back(d);
+  }
+}
+
+// A save from before the hospital, the landing strip and the silo kept
+// Passcard A in the bunker's own map, which no longer holds one: plant it
+// there unless the bunker's sector was already made (its card with it).
+void people_old_save(Game* g)
+{
+  std::vector<Point> bunkers = tiles_named(g->worldmap, "bunker");
+  for (int i = 0; i < bunkers.size(); i++) {
+    std::stringstream sector;
+    sector << SAVE_DIR << "/" << g->worldmap->get_name() << "/map." <<
+              bunkers[i].x / SECTOR_SIZE << "." << bunkers[i].y / SECTOR_SIZE;
+    if (!file_exists(sector.str())) {
+      Planted_item a;
+      a.world = bunkers[i];
+      a.item = "Lab passcard";
+      a.placed = false;
+      g->planted.push_back(a);
+      game_log("old save: passcard A planted in the bunker");
+    }
+  }
 }
 
 void people_new_game(Game* g)   // game.cpp, setup_new_game()
@@ -499,6 +671,9 @@ static const char* place_label(std::string ter)
 {
   if (ter == "raider camp") return "the raider camp";
   if (ter == "bunker") return "the old bunker";
+  if (ter == "hospital") return "the hospital";
+  if (ter == "landing strip") return "the landing strip";
+  if (ter == "missile silo") return "the missile silo";
   if (ter == "derelict") return "the wreck on the far shore";
   if (ter == "control station") return "the Control Station";
   if (ter == "substation") return "the substation";
@@ -546,7 +721,8 @@ static bool make_job(Game* g, int giver)
   if (job.kind == JOB_SCOUT) {
     const char* sites[] = { "control station", "bunker", "derelict",
       "substation", "raider camp", "power plant", "cultist shrine",
-      "military outpost", "naturalist commune", "science station", NULL };
+      "military outpost", "naturalist commune", "science station",
+      "hospital", "landing strip", "missile silo", NULL };
     std::vector<Point> options;
     std::vector<std::string> names;
     for (int i = 0; sites[i]; i++) {
@@ -737,7 +913,23 @@ static std::string rumour(Game* g)
   p = nearest_named(g->worldmap, here, "bunker");
   if (p.x >= 0) {
     lines.push_back("\"There's an old bunker " + direction_text(here, p) +
-                    ".  They say the Lab people kept keys there.\"");
+                    ".  Built for a war that never came.\"");
+  }
+  p = nearest_named(g->worldmap, here, "hospital");
+  if (p.x >= 0) {
+    lines.push_back("\"The hospital's " + direction_text(here, p) +
+                    ".  They took the sick there at the end, and the sick \
+are still there.  It had operating tables, if you've the stomach.\"");
+  }
+  p = nearest_named(g->worldmap, here, "landing strip");
+  if (p.x >= 0) {
+    lines.push_back("\"The last plane off the island never got off the \
+landing strip, " + direction_text(here, p) + ".  Its tower had good radios.\"");
+  }
+  p = nearest_named(g->worldmap, here, "missile silo");
+  if (p.x >= 0) {
+    lines.push_back("\"Nobody was meant to know about the missile silo, " +
+                    direction_text(here, p) + ".  Everybody did.\"");
   }
   p = nearest_named(g->worldmap, here, "derelict");
   if (p.x >= 0) {
@@ -756,10 +948,27 @@ station " + direction_text(here, p) + ".  The aliens nest there now.\"");
                     direction_text(here, p) + ".  You'd need a wrench.\"");
   }
   for (int i = 0; i < g->planted.size(); i++) {
-    if (g->planted[i].item == "Lab passcard" && !g->planted[i].placed) {
+    Planted_item& pl = g->planted[i];
+    if (pl.item != "Lab passcard" || pl.placed) {
+      continue;
+    }
+    std::string where = direction_text(here, pl.world);
+    std::string ter = g->worldmap->get_name(pl.world.x, pl.world.y);
+    if (ter == "bunker") {
+      lines.push_back("\"The Lab people kept a key card in the old bunker, " +
+                      where + ".  For when the shelters were needed.\"");
+    } else if (ter == "hospital") {
+      lines.push_back("\"One of the Lab's people died in the hospital, " +
+                      where + ".  Card still on them, they say.\"");
+    } else if (ter == "landing strip") {
+      lines.push_back("\"A Lab courier was meant to fly out from the \
+landing strip, " + where + ", with a passcard.  The plane never left.\"");
+    } else if (ter == "missile silo") {
+      lines.push_back("\"The silo crews could open the Lab in a crisis.  \
+There's a card at the missile silo, " + where + ".\"");
+    } else {
       lines.push_back("\"Lab staff fled into town when it went bad.  One of \
-them is still in a building " + direction_text(here, g->planted[i].world) +
-                      ", I'd bet, card and all.\"");
+them is still in a building " + where + ", I'd bet, card and all.\"");
     }
   }
   for (int f = GROUP_CULTISTS; f <= GROUP_SCIENTISTS; f++) {
@@ -996,7 +1205,11 @@ void Game::people_turn()
     }
     Item_type* type = ITEM_TYPES.lookup_name(pl.item);
     if (type) {
-      map->add_item(Item(type), spots[rng(0, spots.size() - 1)]);
+      Tripoint spot = spots[rng(0, spots.size() - 1)];
+      map->add_item(Item(type), spot);
+      game_log("planted %s at %s [%d:%d], tile %d,%d", pl.item.c_str(),
+               worldmap->get_name(pl.world.x, pl.world.y).c_str(),
+               pl.world.x, pl.world.y, spot.x, spot.y);
     }
     pl.placed = true;
   }

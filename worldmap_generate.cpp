@@ -505,6 +505,8 @@ void Worldmap::generate()
   place_camps();
 // The factions' bases, corner Substations, bunker, wreck, Control Station
   place_factions();
+// The hospital, the landing strip and the missile silo
+  place_landmarks();
 }
 
 void Worldmap::place_monsters()

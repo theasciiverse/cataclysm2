@@ -1,0 +1,161 @@
+### The notes' other places: the hospital, the landing strip and the missile
+### silo (Asciiverse, 2026)
+#
+# Whales' notes (docs/notes.txt, "The Island") name the Landing Strip, the
+# Bunker and the Hospital among the island's key locations, and put Passcard
+# A at one of the three, Passcard B at the Missile Silo or in the largest
+# town.  Placed by Worldmap::place_landmarks() (landmarks.cpp); the passcard
+# is hidden in whichever of them the game picks, not in these maps.
+
+# The hospital: wards, a pharmacy, an operating theatre, the records office.
+name: std_hospital_asciiverse
+type: hospital
+base_terrain: w:3 grass / w:1 pavement
+tile: , = pavement
+tile: W = white pavement
+tile: # = stone wall
+tile: . = floor
+tile: " = window
+tile: ' = closed door
+tile: + = closed glass door
+tile: B = bed
+tile: S = shelves
+tile: O = operating table
+tile: K = sink
+tile: c = counter
+tile: m = machinery
+tile: wbpo = floor
+furniture: d = desk
+tile: d = floor
+items: 40 B = w:3 bandages / w:2 aspirin / w:1 codeine / w:1 sleeping pills / w:1 tramadol
+items: 60 S = w:4 bandages / w:3 first aid kit / w:3 aspirin / w:2 codeine / w:2 tramadol / w:1 oxycodone / w:2 sleeping pills / w:1 amphetamine
+items: 50 b = w:3 Basic First Aid / w:2 Paramedic Handbook / w:2 Physical Health Assessment / w:1 Advanced Physiology / w:1 Modern Surgery / w:2 Health and Medicine
+item_group: 12 o = items_bionics
+items: 20 w = w:3 bandages / w:1 first aid kit / w:2 water / w:1 cola
+map:
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,#########"###"#########,
+,#B.B.B.#.......#ScScSc#,
+,#wwwww.#.......#......#,
+,#B.B.B.'...dd..'......#,
+,#wwwww.#.......#ccc'cc#,
+,#B.B.B.#..............#,
+,########.....d....dbb.#,
+,#B.B.B.#..........dbb.#,
+,#wwwww.'..............#,
+,#B.B.B.#.....####'#####,
+,#wwwww.#.....#KmmmK...#,
+,#B.B.B.#.....#..O..ooo#,
+,########.....#..m.....#,
+,#.......'....#####'####,
+,#.wwwww.#.............#,
+,#.......#.............#,
+,#########""""++""""####,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,WWWWWWWWWWW,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+endmap
+done
+
+# The landing strip: a runway, a hangar, a little tower, a wrecked plane.
+name: std_landing_strip_asciiverse
+type: landing strip
+base_terrain: w:4 grass / w:1 tall grass
+tile: , = pavement
+tile: Y = yellow pavement
+tile: W = white pavement
+tile: # = stone wall
+tile: . = concrete floor
+tile: f = floor
+tile: " = window
+tile: ' = closed door
+tile: X = wrecked plane
+tile: r = rubble
+tile: m = machinery
+tile: S = shelves
+tile: hg = concrete floor
+items: 45 h = w:3 wrench / w:2 hammer / w:3 rope / w:2 tarp / w:2 metal pole / w:2 nails / w:1 batteries
+items: 50 S = w:3 batteries / w:2 flashlight / w:1 GPS unit / w:1 radio / w:2 first aid kit / w:1 Orienteering and You
+items: 25 g = w:3 water / w:2 MRE (meat) / w:1 MRE (vegetable) / w:2 beef jerky / w:1 cigarettes
+items: 30 f = w:3 batteries / w:1 GPS unit / w:1 data cable / w:1 processor / w:1 bundle of money
+map:
+.........................
+..#######################
+..#hhhhhhhhh.........hhh#
+..#h........mm..........#
+..#h........mm..........#
+..#.....................#
+..####...............####
+.........................
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+WWW,,,,,,,,,,,,,,,,,,,WWW
+,,,,YYY,,,YYY,,,YYY,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+WWW,,,,,,,,,,,,,,,,,,,WWW
+,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,
+.........................
+.................rXr.....
+.......#"#"#....XXXXX....
+.......#ffS#.....rXr.....
+.......#fff#.....r.r.....
+.......#ggS#.............
+.......##'##.............
+.........................
+.........................
+endmap
+done
+
+# The missile silo: a fenced compound, the guardhouse, the launch control
+# building and the great hatch over the silo itself.
+name: std_missile_silo_asciiverse
+type: missile silo
+base_terrain: w:3 grass / w:1 dirt
+tile: F = chain-link fence
+tile: , = pavement
+tile: # = stone wall
+tile: . = concrete floor
+tile: " = bulletproof glass
+tile: ' = closed door
+tile: L = locked door
+tile: H = silo hatch
+tile: C = launch console
+tile: r = server rack
+tile: m = machinery
+tile: gaS = concrete floor
+items: 50 g = w:4 5.56 NATO / w:3 9mm / w:2 7.62 NATO / w:1 M4A1 / w:1 Glock 19 / w:2 first aid kit / w:2 MRE (meat)
+item_group: 30 a = items_gunmods
+items: 40 S = w:3 batteries / w:2 flashlight / w:2 processor / w:2 RAM / w:1 data cable / w:1 Army Engineer Manual
+map:
+FFFFFFFFFFFFFFFFFFFFFFFFF
+F,,,,,,,,,,,,,,,,,,,,,,,F
+F,###"#,,,,,,,,,,,,,,,,,F
+F,#ga.#,,,,,,,,,,,,,,,,,F
+F,#g..',,,,,,,,,,,,,,,,,F
+F,#####,,,,,,,,,,,,,,,,,F
+F,,,,,,,,,,,,,,,,,,,,,,,F
+F,,,,,,,,,#####,,,,,,,,,F
+F,,,,,,,,##HHH##,,,,,,,,F
+F,,,,,,,#HHHHHHH#,,,,,,,F
+F,,,,,,,#HHHHHHH#,,,,,,,F
+F,,,,,,,#HHHHHHH#,,,,,,,F
+F,,,,,,,,##HHH##,,,,,,,,F
+F,,,,,,,,,#####,,,,,,,,,F
+F,,,,,,,,,,,,,,,,,,,,,,,F
+F,,,,##########"####,,,,F
+F,,,,#rrr#.........#,,,,F
+F,,,,#...L...CCC...#,,,,F
+F,,,,#rrr#.........#,,,,F
+F,,,,#####SS....aa.#,,,,F
+F,,,,#.............#,,,,F
+F,,,,#######'#######,,,,F
+F,,,,,,,,,,,,,,,,,,,,,,,F
+FFFFFFFFFFF,,,FFFFFFFFFFF
+.........................
+endmap
+done

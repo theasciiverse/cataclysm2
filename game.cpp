@@ -561,6 +561,22 @@ there.<c=/>", map->get_name(player->pos).c_str());
 goes far better on one: apply a bionic module while you stand beside it.");
           break;
         }
+        if (map->get_name(examine) == "launch console") {
+          popup("The launch console is dark.  Both key slots are empty, and \
+someone has taken a fire axe to the panel beside them.  Whatever this silo \
+held, nobody is sending it anywhere.");
+          break;
+        }
+        if (map->get_name(examine) == "silo hatch") {
+          popup("The silo's hatch: a hundred tonnes of concrete and steel, \
+sealed.  Far below, something hums.");
+          break;
+        }
+        if (map->get_name(examine) == "wrecked plane") {
+          popup("A light plane, nose down at the end of the runway.  Its \
+cockpit is empty and its radio smashed; its cargo is long gone.");
+          break;
+        }
         if (map->get_name(examine) == "trade counter") {
           trade_interface();
           break;

@@ -400,3 +400,20 @@ Name: control station
   Glyph: K ltcyan black
   Road_cost: 500
 Done
+
+# Asciiverse, 2026: the notes' other places (docs/notes.txt), where
+# Passcards A and B may be (landmarks.cpp).
+Name: hospital
+  Glyph: H white black
+  Road_cost: 500
+Done
+
+Name: landing strip
+  Glyph: A ltgray black
+  Road_cost: 500
+Done
+
+Name: missile silo
+  Glyph: ^ red black
+  Road_cost: 500
+Done

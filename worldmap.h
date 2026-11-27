@@ -44,6 +44,7 @@ public:
   void place_lab();   // lab.cpp
   void place_camps(); // camp.cpp
   void place_factions(); // people.cpp
+  void place_landmarks(); // people.cpp: hospital, landing strip, silo
   std::vector<Point> marks;  // squares to flag on the island map (errands)
   void add_bonus(int x, int y, bool debug = false);
   void set_terrain(int x, int y, std::string terrain_name);

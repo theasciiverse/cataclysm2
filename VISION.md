@@ -170,5 +170,24 @@ are recorded below as they are made.
   factions out, and can make monsters scarcer or commoner.  The boat and
   the seam stay as endings you choose in either mode.  Whales' "survival
   mode" (waves against a defended place) is not in.
+- **Gun mods** (2026-11-27): Whales' todo lists them among the item types
+  from Cataclysm 1. Ours sit in the gun's contents, one to a slot, and
+  only change numbers the engine already had (accuracy, damage, range,
+  recoil, magazine, timing, fire modes); recoil, read but never used,
+  now makes bursts stray. No silencer: gunfire makes no noise monsters
+  hear yet.
+- **Bionics** (2026-11-27): Cataclysm 1's CBMs, also in the todo, and the
+  notes' Scientists offering "occasionally bionic powers". Installing is
+  self-surgery that can fail, helped by first aid, electronics and an
+  operating table; the Scientists sell modules to members. Power uses the
+  HUD's Power line, which Whales had laid out and never filled. Thirteen
+  modules, ours; removal and bionic malfunctions are not in.
+- **The hospital, the landing strip and the missile silo** (2026-11-27):
+  the notes' places. Passcard A now goes, per game, to the bunker, the
+  hospital or the landing strip, and Passcard B to the missile silo or the
+  largest town, as the notes have it (the Underground is not built:
+  the engine generates nothing below ground). The hospital stands at the
+  edge of the largest town, the landing strip on open fields, the silo as
+  far from the towns as fits. The silo is sealed: its missile is scenery.
 - **Old saves** (2026-11-15): a world made before the factions has no
   Control Station; its Lab opens as before, and no faction races for it.

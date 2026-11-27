@@ -39,7 +39,7 @@ Listen to the radio from your wreck.  The wreck itself is on the beach where you
 
 <c=white>The island map<c=/>
 
-Open it with <c=magenta>:<c=/>.  <c=ltgreen>C<c=/> marks a farming camp that trades (examine its counter), <c=ltred>R<c=/> a raider camp, <c=ltcyan>L<c=/> the Lab at the island's heart, <c=yellow>s<c=/> its substation and <c=ltred>P<c=/> the power plant.  <c=brown>s<c=/> marks the corner substations, <c=ltcyan>K<c=/> the Control Station, <c=ltgray>B<c=/> an old bunker and <c=ltgray>D<c=/> a wrecked ship.  The factions: <c=magenta>c<c=/> the Cultists' shrine, <c=green>M<c=/> the Military outpost, <c=brown>N<c=/> the Naturalists' commune, <c=ltblue>S<c=/> the Scientists' station.  Press <c=magenta>/<c=/> on the map to search for a place by name.  The small map beside the view flags your errand's target with a <c=magenta>!<c=/>.
+Open it with <c=magenta>:<c=/>.  <c=ltgreen>C<c=/> marks a farming camp that trades (examine its counter), <c=ltred>R<c=/> a raider camp, <c=ltcyan>L<c=/> the Lab at the island's heart, <c=yellow>s<c=/> its substation and <c=ltred>P<c=/> the power plant.  <c=brown>s<c=/> marks the corner substations, <c=ltcyan>K<c=/> the Control Station, <c=ltgray>B<c=/> an old bunker, <c=ltgray>D<c=/> a wrecked ship, <c=white>H<c=/> the hospital, <c=ltgray>A<c=/> the landing strip and <c=red>^<c=/> the missile silo.  The factions: <c=magenta>c<c=/> the Cultists' shrine, <c=green>M<c=/> the Military outpost, <c=brown>N<c=/> the Naturalists' commune, <c=ltblue>S<c=/> the Scientists' station.  Press <c=magenta>/<c=/> on the map to search for a place by name.  The small map beside the view flags your errand's target with a <c=magenta>!<c=/>.
 
 <c=white>People and factions<c=/>
 
@@ -49,7 +49,7 @@ In story mode the factions race each other for the Lab.  The radio and anyone yo
 
 <c=white>The Lab<c=/>
 
-The Lab's blast door needs power, the Control Station's remote release, and a passcard.  Get the power plant running (you'll need a wrench), close the breakers at the Lab's substation, throw the switch at the Control Station, and find one of the four passcards: one in an old bunker, one aboard a wreck on a far shore, two with Lab staff who fled into the towns.  Ask around: people know where.  At the core you can close the seam for good, or, if your faction trusts you, hand the Lab to them and hold it for three days.
+The Lab's blast door needs power, the Control Station's remote release, and a passcard.  Get the power plant running (you'll need a wrench), close the breakers at the Lab's substation, throw the switch at the Control Station, and find one of the four passcards: one at the bunker, the hospital or the landing strip, one at the missile silo or in the largest town, one aboard a wreck on a far shore, and one with Lab staff who fled into a town.  Ask around: people know where.  At the core you can close the seam for good, or, if your faction trusts you, hand the Lab to them and hold it for three days.
 
 <c=white>Gun mods<c=/>
 

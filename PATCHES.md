@@ -316,3 +316,22 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
   half HP).
 - Item data: a bionic's speed is `move_speed:`, since `speed:` is already
   an item's attack speed.
+- **The hospital, the landing strip and the missile silo**
+  (`Worldmap::place_landmarks()` in `people.cpp`,
+  `data/mapgen/landmarks.map`): the notes' remaining places, as new world
+  terrains at the end of `world_terrain.dat` (`H`, `A`, `^` on the island
+  map). The hospital, at the edge of the largest town, has wards, a
+  pharmacy, medical books, an operating theatre with an operating table and
+  now and then a bionic; the landing strip a runway, a hangar of tools, a
+  tower with radios and GPS units and a wrecked plane; the silo a fenced
+  compound, a guardhouse with guns and gun mods, a launch control room and
+  the sealed hatch. New terrains `silo hatch`, `launch console`, `wrecked
+  plane`, each with a line when examined. All three are scouting errands
+  and come up in people's gossip.
+- **Passcards A and B** move as the notes say: A to the bunker, the
+  hospital or the landing strip, B to the missile silo or the largest
+  town, picked for each new game and hidden when the square first loads;
+  gossip tells where. The bunker's map no longer holds a card. Saves gain
+  a `Places:` line; a save without one gets its card planted in the bunker
+  if the bunker's map sector was never made. Checked over 150 generated
+  islands, 50 under AddressSanitizer and UBSan, and with a 0.7.1 save.

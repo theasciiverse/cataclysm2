@@ -1137,3 +1137,26 @@ name: operating table
   hp: 200
   destroy: rubble
 done
+
+# The notes' other places (Asciiverse, 2026; landmarks.cpp): the missile
+# silo's hatch and launch console, a wrecked plane at the landing strip.
+name: silo hatch
+  glyph: 0 ltgray black
+  movecost: 0
+  height: 10
+done
+
+name: launch console
+  glyph: & ltred black
+  movecost: 0
+  height: 30
+done
+
+name: wrecked plane
+  glyph: & white black
+  movecost: 0
+  height: 60
+  hp: 400
+  destroy: rubble
+  flags: opaque
+done

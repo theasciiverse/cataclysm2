@@ -65,7 +65,8 @@ int main(int argc, char* argv[])
     const char* sites[] = { "lab", "lab substation", "power plant",
       "substation", "control station", "bunker", "derelict",
       "cultist shrine", "military outpost", "naturalist commune",
-      "science station", "survivor camp", "raider camp", "beach", NULL };
+      "science station", "survivor camp", "raider camp", "hospital",
+      "landing strip", "missile silo", "beach", NULL };
     for (int i = 0; i < n; i++) {
       Worldmap* w = new Worldmap;
       w->generate();

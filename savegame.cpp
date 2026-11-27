@@ -460,6 +460,7 @@ bool Game::save_game()
     out << "Planted: " << planted[i].world.x << " " << planted[i].world.y <<
            " " << planted[i].placed << " " << planted[i].item << std::endl;
   }
+  out << "Places: 1" << std::endl;   // the hospital, strip and silo era
   out << "Credit: " << trade_credit << std::endl;
   if (!camp_job.empty()) {
     out << "Job: " << camp_job << std::endl;
@@ -546,6 +547,7 @@ bool Game::load_game(std::string world_name)
   sandbox = false;
   factions_on = true;
   bool new_format = false;   // saves from before the factions (0.6.x)
+  bool places_format = false;   // from before the hospital, strip and silo
   std::string ident;
   while (ok && fin >> ident) {
     ident = no_caps(ident);
@@ -595,6 +597,10 @@ bool Game::load_game(std::string world_name)
       it.placed = (pl != 0);
       it.item = trim(rest_of_line(fin));
       planted.push_back(it);
+    } else if (ident == "places:") {
+      int p;
+      fin >> p;
+      places_format = true;
     } else if (ident == "credit:") {
       fin >> trade_credit;
     } else if (ident == "job:") {
@@ -634,6 +640,12 @@ bool Game::load_game(std::string world_name)
   }
 
   time = Time(turn);
+// Before the hospital, the landing strip and the silo, the bunker's own
+// map held Passcard A (people.cpp).
+  if (!places_format) {
+    void people_old_save(Game* g);
+    people_old_save(this);
+  }
   for (int i = 0; i < messages.size(); i++) {
     messages[i].turn = turn;
   }

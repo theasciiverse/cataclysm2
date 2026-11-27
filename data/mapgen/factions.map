@@ -2,7 +2,7 @@
 ### (Asciiverse, 2026)
 #
 # After Whales' notes (docs/notes.txt): four factions, each with its own
-# base; corner Substations; passcards in a bunker and in a wreck at sea;
+# base; corner Substations; a bunker, and a passcard in a wreck at sea;
 # the Control Station with the remote switch for the Lab's blast door.
 # The trade counters sell each faction's own stock (data/trade.dat).
 
@@ -214,7 +214,8 @@ map:
 endmap
 done
 
-# A bunker: Passcard A, in Whales' notes.
+# A bunker: one of the three places Passcard A may be, in Whales' notes
+# (with the hospital and the landing strip; people.cpp hides it).
 name: std_bunker_asciiverse
 type: bunker
 base_terrain: w:3 grass / w:1 dirt
@@ -225,7 +226,6 @@ tile: + = closed door
 tile: r = rubble
 tile: o = concrete floor
 tile: c = concrete floor
-num_items: o = w:1 c: 1; Lab passcard
 items: 30 c = w:3 9mm / w:2 first aid kit / w:2 batteries / w:1 flashlight / w:2 beef jerky
 map:
 .........................

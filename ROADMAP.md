@@ -96,5 +96,5 @@ Whales' "bad win": a seaworthy boat and a working GPS.
 - [ ] Faction people who move about: patrols, and the factions fighting over
       places, not just the Lab
 - [x] Whales' unfinished item types: gun mods, bionics (`docs/todo.txt`)
-- [ ] The notes' other places: landing strip, missile silo, hospital
+- [x] The notes' other places: landing strip, missile silo, hospital
 - [x] Smaller saves: tile runs took a new world from 44 MB to 6 MB
