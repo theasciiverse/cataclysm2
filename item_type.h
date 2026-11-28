@@ -150,6 +150,8 @@ public:
   Dice accuracy;    // Low is good!  In 1/10ths of a degree
   int count;        // How many to a box
   int pellets;      // How many projectiles in a single shot?  Only for 00 shot.
+  int noise;        // How loud a shot is; -1: worked out from the damage
+                    // (Asciiverse, 2026)
 };
 
 class Item_type_launcher : public Item_type

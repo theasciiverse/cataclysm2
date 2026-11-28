@@ -174,8 +174,11 @@ are recorded below as they are made.
   from Cataclysm 1. Ours sit in the gun's contents, one to a slot, and
   only change numbers the engine already had (accuracy, damage, range,
   recoil, magazine, timing, fire modes); recoil, read but never used,
-  now makes bursts stray. No silencer: gunfire makes no noise monsters
-  hear yet.
+  now makes bursts stray.
+- **Hearing** (2026-11-28): Whales left "TODO: Alert monsters" in
+  make_sound() and gave his monsters hearing. Ours walk to a sound they
+  hear, blunted by distance and walls; people only answer their enemies'
+  noise. Running is not a noise, since the player has no running pace.
 - **Bionics** (2026-11-27): Cataclysm 1's CBMs, also in the todo, and the
   notes' Scientists offering "occasionally bionic powers". Installing is
   self-surgery that can fail, helped by first aid, electronics and an

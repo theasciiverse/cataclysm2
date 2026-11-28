@@ -1232,6 +1232,7 @@ ammo
   volume: 16
   type: nails
   damage: 1
+  noise: 12
   pierce: 2
   range:  3
 # Accuracy is highly variable!
@@ -1500,6 +1501,7 @@ ammo
   weight: 10
   volume: 80
   damage: 20
+  noise: 4
   pierce: 14
   range:  20
   accuracy: 1d6 - 1
@@ -1518,6 +1520,7 @@ ammo
   weight:  7
   volume: 80
   damage: 12
+  noise: 3
   pierce:  6
   range:  16
   accuracy: 1d12 - 1

@@ -5,6 +5,11 @@
 Sense_type lookup_sense_type(std::string name)
 {
   name = no_caps(name);
+// Whales' monster data says "hearing"; the engine called the sense "sound",
+// so no monster ever had it (Asciiverse, 2026).
+  if (name == "hearing") {
+    return SENSE_SOUND;
+  }
   for (int i = 0; i < SENSE_MAX; i++) {
     Sense_type ret = Sense_type(i);
     if ( no_caps( sense_type_name(ret) ) == name) {

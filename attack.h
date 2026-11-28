@@ -79,6 +79,10 @@ enum Ranged_hit_type
   RANGED_HIT_MAX
 };
 
+// How loud a gunshot of this damage is (Asciiverse, 2026): heard this many
+// squares off in the open.
+int shot_noise(int damage, int pellets);
+
 struct Ranged_attack
 {
   Ranged_attack();
@@ -96,6 +100,8 @@ struct Ranged_attack
   int pellets;      // How many pellets included per round?  Mainly for shot.
   int recoil;       // A gun's recoil: each further round of a burst strays
                     // further (Asciiverse, 2026)
+  int noise;        // How loud a shot is; -1 works it out from the damage
+                    // if the attack is a gun's (Asciiverse, 2026)
   Dice variance;    // In 1/10ths of a degree
   int damage       [DAMAGE_MAX];
   int armor_divisor[DAMAGE_MAX];// Times 10; 20 = halve the armor, 5 = double it
@@ -113,6 +119,7 @@ struct Ranged_attack
   bool load_data(std::istream &data, std::string owner_name = "unknown");
 
   int roll_variance();
+  int get_noise();  // hearing.cpp
 
   Damage_set roll_damage(Ranged_hit_type hit = RANGED_HIT_NORMAL);
 };

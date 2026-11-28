@@ -109,6 +109,7 @@ Item_type_ammo::Item_type_ammo()
   range = 0;
   count = 100;
   pellets = 1;
+  noise = -1;
 }
 
 std::string Item_type_ammo::get_name_singular()
@@ -714,6 +715,10 @@ bool Item_type_ammo::handle_data(std::string ident, std::istream &data)
 
   } else if (ident == "damage:") {
     data >> damage;
+    std::getline(data, junk);
+
+  } else if (ident == "noise:") {
+    data >> noise;
     std::getline(data, junk);
 
   } else if (ident == "armor_pierce:" || ident == "pierce:") {

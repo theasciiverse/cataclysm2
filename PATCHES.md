@@ -335,3 +335,27 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
   a `Places:` line; a save without one gets its card planted in the bunker
   if the bunker's map sector was never made. Checked over 150 generated
   islands, 50 under AddressSanitizer and UBSan, and with a 0.7.1 save.
+- **Monsters that hear** (`hearing.cpp`): Whales' `Game::make_sound()`
+  only told the player, under the note "TODO: Alert monsters", and his
+  monster data gives most creatures `hearing` while the engine called the
+  sense `sound`, so none had it (`lookup_sense_type()` now takes both). A
+  sound now reaches every monster that hears, losing a point of volume a
+  square, 6 more through each solid square on the way and 20 a level; one
+  that still hears it, and is not already after something it senses or
+  fleeing, sets off for where it came from (less exactly the further off
+  it was). People (the camps and the factions) only come for a sound made
+  by someone they are hostile to. A monster's own cries don't call the
+  others, and you hear no message for your own shots.
+- **What makes a noise**: every pull of a gun's trigger (`Ranged_attack`
+  gains `noise`, worked out as 20 plus the round's damage, per pellet,
+  up to 100; a burst is 5 louder), the monster gunmen's shots, and
+  explosions (40 plus half the blast's force). Smashing kept its sound.
+  An ammo type may set its own `noise:` (crossbow bolts 3 and 4, nails
+  12). A 9mm Glock is heard 40 squares off in the open, an M4A1 64, a
+  crossbow 4.
+- `Ranged_attack`'s `type` was never set for monster attacks read from
+  the data; it starts as `RANGED_ATT_NULL` now.
+- Test mode's debug menu gains `N` (noise test): every monster about
+  goes, a loaded Glock (with a silencer if asked and there is one) goes
+  in your hands, a zombie stands 25 squares east, and you fire one shot
+  west. `C2_LOG` records each sound and who comes to it.

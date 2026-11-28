@@ -189,6 +189,11 @@ public:
   void make_sound(std::string desc, int volume, Point pos);
   void make_sound(std::string desc, int volume, int x, int y);
   void make_sound(Sound snd, Tripoint pos);
+// A sound some entity made (NULL for none, e.g. an explosion).  Unless
+// (alerts) is false (a monster's own cries), monsters that hear it come to
+// look (hearing.cpp, Asciiverse 2026).
+  void make_sound(Sound snd, Tripoint pos, Entity* source, bool alerts = true);
+  int  alert_hearers(int volume, Tripoint pos, Entity* source);
 
 // Pass NULL as shooter and Item() as it
   void launch_projectile(Ranged_attack attack,

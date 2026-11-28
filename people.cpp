@@ -117,6 +117,11 @@ bool Game::group_hostile_to_player(int g)
   return false;
 }
 
+bool Monster::is_person()
+{
+  return group_of(this) != GROUP_NONE;
+}
+
 bool Monster::is_enemy(Entity* ent)
 {
   if (!ent || ent->uid == uid) {

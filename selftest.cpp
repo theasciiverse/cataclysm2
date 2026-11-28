@@ -5,6 +5,7 @@
 #include "item.h"
 #include "globals.h"
 #include "attack.h"
+#include "enum.h"
 #include <cstdio>
 #include <sstream>
 
@@ -103,6 +104,29 @@ static void gunmod_tests()
   Ranged_attack last = shooter.fire_weapon();
   check(last.range > 0 && shooter.weapon.charges == 0,
         "the last round in the magazine is fired");
+
+// Noise (hearing.cpp): a gun is loud, a crossbow hardly makes a sound.
+  Item glock = make("Glock 19");
+  glock.ammo = make("9mm").get_type();
+  glock.charges = 5;
+  int loud = glock.get_fired_attack().get_noise();
+  check(loud >= 30, "a Glock is heard far off");
+  Item xbow = make("crossbow");
+  xbow.ammo = make("steel bolt").get_type();
+  xbow.charges = 1;
+  int bow_noise = xbow.get_fired_attack().get_noise();
+  check(bow_noise > 0 && bow_noise < 10, "a crossbow is quiet");
+  Ranged_attack spit;
+  spit.type = RANGED_ATT_OTHER;
+  spit.verb_second = "spit";
+  Ranged_attack raider;
+  raider.type = RANGED_ATT_OTHER;
+  raider.damage[DAMAGE_PIERCE] = 12;
+  check(spit.get_noise() == 0 && raider.get_noise() > 20,
+        "a gunman's shot is heard, a spit is not");
+  check(lookup_sense_type("hearing") == SENSE_SOUND,
+        "Whales' \"hearing\" is the sense of sound");
+  fprintf(stderr, "      noise: Glock %d, crossbow %d\n", loud, bow_noise);
 
 // Drum magazines refuse handguns; nail guns and crossbows take no mods.
   check(!pistol.gunmod_refusal(mod_type("drum magazine")).empty(),

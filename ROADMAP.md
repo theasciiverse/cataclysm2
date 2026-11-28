@@ -98,3 +98,4 @@ Whales' "bad win": a seaworthy boat and a working GPS.
 - [x] Whales' unfinished item types: gun mods, bionics (`docs/todo.txt`)
 - [x] The notes' other places: landing strip, missile silo, hospital
 - [x] Smaller saves: tile runs took a new world from 44 MB to 6 MB
+- [x] Monsters that hear: gunfire, explosions and smashing draw them

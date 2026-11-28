@@ -100,6 +100,12 @@ void Explosion::explode(Tripoint epicenter)
   if (rad < 0) {
     return; // No radius!
   }
+// Heard far off, and monsters come to see (hearing.cpp, Asciiverse 2026).
+  int noise = 40 + damage / 2;
+  if (noise > 100) {
+    noise = 100;
+  }
+  GAME.make_sound(Sound("an explosion!", noise), epicenter, NULL);
 
 // Lookup the field type before anything else
   Field_type* ftype = NULL;
@@ -156,6 +162,7 @@ void Explosion::explode(Tripoint epicenter)
 // TODO: Actually throw an item?
     Ranged_attack shrapnel_attack;
     shrapnel_attack.type = RANGED_ATT_OTHER;
+    shrapnel_attack.noise = 0; // The blast was heard already
     shrapnel_attack.range = rad;
     shrapnel_attack.variance = Dice(1, 6, 0); // Do we even need this?
 // TODO: Should shrapnel always pierce?  Maybe it should cut?

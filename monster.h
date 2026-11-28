@@ -42,6 +42,7 @@ public:
   virtual int get_speed();
 
   virtual bool is_enemy(Entity* ent);   // people.cpp
+  bool is_person();                     // people.cpp: one of the groups
   void make_plans();
   virtual bool try_goal(AI_goal goal);
   virtual bool pick_attack_victim();

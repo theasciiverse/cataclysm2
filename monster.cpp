@@ -310,7 +310,7 @@ void Monster::take_turn()
       } else {
         snd.description += ".";
       }
-      GAME.make_sound(snd, pos);
+      GAME.make_sound(snd, pos, this, false); // Cries don't call the others
     }
   }
   

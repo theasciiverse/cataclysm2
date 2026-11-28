@@ -56,3 +56,4 @@ L         = lab_test
 t         = travel
 r         = faction_test
 B         = bionic_test
+N         = noise_test

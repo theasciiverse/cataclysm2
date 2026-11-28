@@ -1152,10 +1152,22 @@ void Game::make_sound(std::string desc, int volume, int x, int y)
 
 void Game::make_sound(Sound snd, Tripoint pos)
 {
+  make_sound(snd, pos, NULL, true);
+}
+
+void Game::make_sound(Sound snd, Tripoint pos, Entity* source, bool alerts)
+{
   if (snd.description.empty()) {
     return;
   }
-// TODO: Alert monsters
+// Whales' TODO here was "Alert monsters" (hearing.cpp, Asciiverse 2026).
+  if (alerts && snd.volume > 0) {
+    alert_hearers(snd.volume, pos, source);
+  }
+// You know what your own gun sounds like.
+  if (source && source->is_you()) {
+    return;
+  }
   Direction_full dir = get_general_direction(player->pos, pos);
   snd.volume -= rl_dist(pos, player->pos);
   if (snd.volume <= 0) {
@@ -1258,6 +1270,20 @@ void Game::launch_projectile(Entity* shooter, Item it, Ranged_attack attack,
       game_log("fire: %s, %d rounds, recoil %d, drift %d per round",
                it.get_name().c_str(), attack.rounds, attack.recoil, drift);
     }
+  }
+
+// A gun is heard (hearing.cpp, Asciiverse 2026): once a pull of the
+// trigger, a little louder for a burst.
+  int noise = attack.get_noise();
+  if (noise > 0) {
+    std::string what = "a gunshot!";
+    if (attack.rounds > 1) {
+      what = "a burst of gunfire!";
+      noise += 5;
+    } else if (noise < 20) {
+      what = "a muffled shot.";
+    }
+    make_sound(Sound(what, noise), origin, shooter);
   }
 
   for (int round = 0; round < attack.rounds; round++) {
@@ -1958,6 +1984,37 @@ substation, military outpost):");
       }
       add_msg("%d bionics, %d power, half your HP.",
               int(player->bionics.size()), player->power);
+    } break;
+
+    case DEBUG_ACTION_NOISE_TEST: {
+// A loaded Glock in your hands (silenced or not) and a zombie 25 squares to
+// the east, past seeing and smelling you; one shot to the west (hearing.cpp).
+// Every other monster about goes first, so only that one could come.
+      bool silenced = query_yn("With a silencer?");
+      for (std::list<Entity*>::iterator it = entities.instances.begin();
+           it != entities.instances.end(); it++) {
+        if ((*it)->is_monster()) {
+          (*it)->dead = true;
+        }
+      }
+      clean_up_dead_entities();
+      Item gun(ITEM_TYPES.lookup_name("Glock 19"));
+      gun.ammo = ITEM_TYPES.lookup_name("9mm");
+      gun.charges = gun.get_max_charges();
+      Item_type* silencer = ITEM_TYPES.lookup_name("silencer");
+      if (silenced && silencer) {
+        gun.contents.push_back(Item(silencer));
+      }
+      player->weapon = gun;
+      Monster* mon = new Monster(MONSTER_TYPES.lookup_name("zombie"));
+      mon->pos = player->pos + Tripoint(25, 0, 0);
+      entities.add_entity(mon);
+      game_log("noise test: %s, zombie at (%d,%d), you at (%d,%d)",
+               silenced ? "silenced" : "not silenced", mon->pos.x, mon->pos.y,
+               player->pos.x, player->pos.y);
+      Ranged_attack att = player->fire_weapon();
+      launch_projectile(player, player->weapon, att, player->pos,
+                        player->pos + Tripoint(-3, 0, 0));
     } break;
 
     case DEBUG_ACTION_FACTION_TEST: {

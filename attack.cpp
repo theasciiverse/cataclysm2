@@ -279,6 +279,33 @@ int Attack::roll_damage_type(Damage_type type, Melee_hit_type hit_type)
   return ret.get_damage(type);
 }
 
+int shot_noise(int damage, int pellets)
+{
+  if (pellets < 1) {
+    pellets = 1;
+  }
+  int ret = 20 + damage * pellets;
+  if (ret > 100) {
+    ret = 100;
+  }
+  return ret;
+}
+
+// The noise of one pull of the trigger; 0 for a thrown rock or a spit.
+int Ranged_attack::get_noise()
+{
+  if (noise >= 0) {
+    return noise;
+  }
+// A monster's own gun (raider gunmen, soldiers) is a natural attack that
+// "shoots".
+  if (type == RANGED_ATT_FIRE ||
+      (type == RANGED_ATT_OTHER && verb_second == "shoot")) {
+    return shot_noise(damage[DAMAGE_PIERCE], pellets);
+  }
+  return 0;
+}
+
 Ranged_attack::Ranged_attack()
 {
   verb_second = "shoot";
@@ -290,6 +317,8 @@ Ranged_attack::Ranged_attack()
   rounds = 1;
   pellets = 1;
   recoil = 0;
+  noise = -1;
+  type = RANGED_ATT_NULL;
   for (int i = 0; i < DAMAGE_MAX; i++) {
     damage[i] = 0;
     armor_divisor[i] = 10;
@@ -349,6 +378,10 @@ bool Ranged_attack::load_data(std::istream &data, std::string owner_name)
 
     } else if (ident == "pellets:") {
       data >> pellets;
+      std::getline(data, junk);
+
+    } else if (ident == "noise:") {
+      data >> noise;
       std::getline(data, junk);
 
     } else if (ident == "variance:") {
