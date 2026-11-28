@@ -5,6 +5,72 @@
 #include <sstream>
 #include "window.h"
 #include "cuss.h"
+#include <cstdlib>
+#ifndef _WIN32
+#include <termios.h>
+#include <unistd.h>
+#endif
+
+volatile sig_atomic_t HANGUP_REQUESTED = 0;
+static void (*hangup_hook)() = NULL;
+
+static void request_hangup(int)
+{
+ HANGUP_REQUESTED = 1;
+}
+
+void install_hangup_handlers()
+{
+#ifndef _WIN32
+// No SA_RESTART: a getch() blocked on a live terminal returns ERR when the
+// signal arrives, so a SIGTERM is acted on at once, not at the next key.
+ struct sigaction sa;
+ memset(&sa, 0, sizeof(sa));
+ sa.sa_handler = request_hangup;
+ sigemptyset(&sa.sa_mask);
+ sa.sa_flags = 0;
+ sigaction(SIGHUP, &sa, NULL);
+ sigaction(SIGTERM, &sa, NULL);
+#else
+ signal(SIGTERM, request_hangup);
+#endif
+}
+
+void set_hangup_hook(void (*hook)())
+{
+ hangup_hook = hook;
+}
+
+#ifndef _WIN32
+static bool terminal_gone()
+{
+ struct termios t;
+ return tcgetattr(STDIN_FILENO, &t) != 0;
+}
+
+static void hangup_exit()
+{
+ static bool leaving = false;
+ if (leaving) {   // a key read while saving: never wait on a dead terminal
+  _exit(1);
+ }
+ leaving = true;
+ if (hangup_hook) {
+  hangup_hook();
+ }
+ endwin();
+ exit(0);
+}
+
+long checked_getch()
+{
+ long ch = wgetch(stdscr);
+ if (HANGUP_REQUESTED || (ch == ERR && terminal_gone())) {
+  hangup_exit();
+ }
+ return ch;
+}
+#endif
 
 bool parse_color_tags(std::string text, std::vector<std::string> &segments,
                       std::vector<long> &color_pairs, nc_color fg = c_white,

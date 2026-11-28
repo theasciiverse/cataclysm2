@@ -208,7 +208,14 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
   killed every long game.
 - **A closed terminal saves the game**: SIGHUP (the terminal went away) and
   SIGTERM now save before the game ends, instead of losing everything since
-  the last autosave (`main.cpp`, checked once per player input).
+  the last autosave. Every key read goes through `checked_getch()`
+  (`window.cpp`, put in place of `getch()` by `window.h`): on a hangup
+  signal, or when `getch()` returns ERR and the terminal is gone, it saves
+  and exits from whatever screen the game is on. Before, only the main
+  loop checked, so a terminal closed under a menu, the help or a prompt
+  left the game spinning at full CPU for ever and deaf to a plain kill.
+  The signals are installed without SA_RESTART so a waiting key read
+  returns at once.
 - **Smaller saves**: plain tiles (terrain and HP, nothing on them) are
   written in runs, `Run: <count> <hp> <terrain>`, instead of three lines
   each. A new game's world folder went from 44 MB to 6 MB; older map files

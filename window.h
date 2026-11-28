@@ -10,6 +10,25 @@
 #else
   #include <curses.h>
 #endif
+#include <csignal>
+
+// Asciiverse, 2026: a closed terminal (SIGHUP) or a polite kill (SIGTERM)
+// sets this; the game saves and ends.
+extern volatile sig_atomic_t HANGUP_REQUESTED;
+void install_hangup_handlers();
+// Called once, before the program exits on a hangup (the game saves there).
+void set_hangup_hook(void (*hook)());
+
+#if !(defined _WIN32 || defined WINDOWS)
+// Every key read goes through checked_getch(). Once the terminal is gone,
+// getch() returns ERR at once, every time, so any screen with its own key
+// loop (menus, "press space" prompts) used to spin at full CPU for ever and
+// never came back to the main loop to see HANGUP_REQUESTED. checked_getch()
+// saves and exits from wherever the game is waiting for a key.
+long checked_getch();
+#undef getch
+#define getch() checked_getch()
+#endif
 
 //      LINE_NESW  - X for on, O for off
 #define LINE_XOXO 4194424

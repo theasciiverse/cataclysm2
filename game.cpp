@@ -8,7 +8,6 @@
 #include "files.h"      // For CUSS_DIR
 #include "help.h"
 #include <csignal>
-extern volatile sig_atomic_t HANGUP_REQUESTED;   // main.cpp
 #include <stdarg.h>
 #include <math.h>
 #include <sstream>

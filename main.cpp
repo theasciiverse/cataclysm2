@@ -3,6 +3,7 @@
 #include <cstdio>
 #include "globals.h"
 #include "window.h"
+#include "gamelog.h"
 #include "rng.h"
 #include "game.h"
 #include "files.h"
@@ -14,9 +15,14 @@
 #include <csignal>
 
 // Asciiverse, 2026: a closed terminal (SIGHUP) or a polite kill (SIGTERM)
-// saves the game instead of losing everything since the last autosave.
-volatile sig_atomic_t HANGUP_REQUESTED = 0;
-static void request_hangup(int) { HANGUP_REQUESTED = 1; }
+// saves the game instead of losing everything since the last autosave; see
+// checked_getch() in window.cpp.
+static void save_on_hangup()
+{
+  game_log("hangup: %s, saving and exiting",
+           HANGUP_REQUESTED ? "signal" : "terminal gone");
+  GAME.save_game();
+}
 
 //#include "stringfunc.h"
 
@@ -90,10 +96,8 @@ int main(int argc, char* argv[])
     return 0;
   }
 
-#ifndef _WIN32
-  signal(SIGHUP, request_hangup);
-#endif
-  signal(SIGTERM, request_hangup);
+  install_hangup_handlers();
+  set_hangup_hook(save_on_hangup);
 
 // See game.cpp for setup() and starting_menu()
   if (!GAME.setup_ui() || !GAME.starting_menu()) {
