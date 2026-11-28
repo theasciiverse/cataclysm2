@@ -105,12 +105,30 @@ static void gunmod_tests()
   check(last.range > 0 && shooter.weapon.charges == 0,
         "the last round in the magazine is fired");
 
-// Noise (hearing.cpp): a gun is loud, a crossbow hardly makes a sound.
+// Noise (hearing.cpp): a silencer takes most of it off, a brake adds some,
+// a crossbow hardly makes any.
   Item glock = make("Glock 19");
   glock.ammo = make("9mm").get_type();
   glock.charges = 5;
   int loud = glock.get_fired_attack().get_noise();
-  check(loud >= 30, "a Glock is heard far off");
+  check(glock.gunmod_refusal(mod_type("silencer")).empty(),
+        "a silencer fits a Glock");
+  glock.contents.push_back(make("silencer"));
+  int quiet = glock.get_fired_attack().get_noise();
+  check(loud >= 30 && quiet > 0 && quiet <= loud / 3,
+        "a silencer takes most of the noise off");
+  check(!glock.gunmod_refusal(mod_type("compensator")).empty(),
+        "one muzzle mod at a time");
+  Item shotgun = make("Remington 870");
+  check(!shotgun.gunmod_refusal(mod_type("silencer")).empty(),
+        "no silencer on a shotgun");
+  Item rifle = make("M4A1");
+  rifle.ammo = make("5.56 NATO").get_type();
+  rifle.charges = 5;
+  int rifle_noise = rifle.get_fired_attack().get_noise();
+  rifle.contents.push_back(make("muzzle brake"));
+  check(rifle.get_fired_attack().get_noise() > rifle_noise,
+        "a muzzle brake is louder");
   Item xbow = make("crossbow");
   xbow.ammo = make("steel bolt").get_type();
   xbow.charges = 1;
@@ -126,7 +144,8 @@ static void gunmod_tests()
         "a gunman's shot is heard, a spit is not");
   check(lookup_sense_type("hearing") == SENSE_SOUND,
         "Whales' \"hearing\" is the sense of sound");
-  fprintf(stderr, "      noise: Glock %d, crossbow %d\n", loud, bow_noise);
+  fprintf(stderr, "      noise: Glock %d, silenced %d, M4A1 %d, crossbow %d\n",
+          loud, quiet, rifle_noise, bow_noise);
 
 // Drum magazines refuse handguns; nail guns and crossbows take no mods.
   check(!pistol.gunmod_refusal(mod_type("drum magazine")).empty(),

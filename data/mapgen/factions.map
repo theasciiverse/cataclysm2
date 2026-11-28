@@ -59,7 +59,7 @@ tile: ' = closed door
 tile: " = window
 tile: Q = trade counter
 tile: c = concrete floor
-items: 40 c = w:3 9mm / w:2 00 shot / w:2 first aid kit / w:2 bandages / w:1 Glock 19 / w:2 beef jerky / w:1 red dot sight / w:1 extended magazine / w:1 compensator / w:1 bayonet
+items: 40 c = w:3 9mm / w:2 00 shot / w:2 first aid kit / w:2 bandages / w:1 Glock 19 / w:2 beef jerky / w:1 red dot sight / w:1 extended magazine / w:1 compensator / w:1 silencer / w:1 bayonet
 map:
 FFFFFFFFFFFFFFFFFFFFFFFFF
 F,,,,,,,,,,,,,,,,,,,,,,,F

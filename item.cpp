@@ -799,10 +799,11 @@ Ranged_attack Item::get_fired_attack()
   ret.recoil   = launcher->recoil;
 // How loud each shot is (hearing.cpp): a box can say, or it goes with the
 // force of the round.
-  ret.noise = itammo->noise;
-  if (ret.noise < 0) {
-    ret.noise = shot_noise(itammo->damage + launcher->damage, itammo->pellets);
+  int noise = itammo->noise;
+  if (noise < 0) {
+    noise = shot_noise(itammo->damage + launcher->damage, itammo->pellets);
   }
+  int noise_pct = 0;
     
 // TODO: Can fired items ever be non-pierce?
   ret.damage       [DAMAGE_PIERCE] = itammo->damage + launcher->damage;
@@ -815,6 +816,11 @@ Ranged_attack Item::get_fired_attack()
     ret.variance -= mods[i]->accuracy;
     ret.range    += mods[i]->range;
     ret.recoil   += mods[i]->recoil;
+    noise_pct    += mods[i]->noise_pct;
+  }
+  ret.noise = (noise * (100 + noise_pct)) / 100;
+  if (ret.noise < 0) {
+    ret.noise = 0;
   }
   if (ret.damage[DAMAGE_PIERCE] < 1) {
     ret.damage[DAMAGE_PIERCE] = 1;

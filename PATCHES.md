@@ -359,3 +359,10 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
   goes, a loaded Glock (with a silencer if asked and there is one) goes
   in your hands, a zombie stands 25 squares east, and you fire one shot
   west. `C2_LOG` records each sound and who comes to it.
+- **The silencer**, a muzzle gun mod for handguns, SMGs and rifles: a
+  shot is a quarter as loud (a silenced Glock is heard 10 squares off, so
+  a zombie 25 away keeps wandering), at a point off recoil and range. Gun
+  mods gain `noise:`, a percentage; the muzzle brake's description always
+  said it was louder, and now it is (+25%). Silencers are found with the
+  other gun mods (gun stores, military caches, the Military's outpost)
+  and the Military sells them.

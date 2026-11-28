@@ -2305,6 +2305,24 @@ gunmod
   slot: muzzle
   fits: shotguns rifles
   recoil: -5
+  noise: 25
+done
+
+gunmod
+  name: silencer
+  description:
+    A long tube of baffles that screws onto the muzzle and takes the crack out
+    of a shot.  It is no movie silencer, but things a street away will not
+    hear it, and the barrel is a little heavier for it.
+  done
+  glyph: + dkgray black
+  weight: 6
+  volume: 4
+  slot: muzzle
+  fits: handguns SMGs rifles
+  noise: -75
+  recoil: -1
+  range: -1
 done
 
 gunmod

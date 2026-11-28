@@ -216,6 +216,7 @@ public:
   int melee_cut;      // Cutting damage added in melee (a bayonet)
   int melee_pierce;   // Piercing damage added in melee
   int install_ap;     // Time to attach or take off
+  int noise_pct;      // Percent louder (or quieter) each shot (hearing.cpp)
 };
 
 /* A bionic (Asciiverse, 2026): the other Cataclysm 1 item type ("CBMs") in

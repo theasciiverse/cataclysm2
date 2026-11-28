@@ -179,6 +179,7 @@ are recorded below as they are made.
   make_sound() and gave his monsters hearing. Ours walk to a sound they
   hear, blunted by distance and walls; people only answer their enemies'
   noise. Running is not a noise, since the player has no running pace.
+  With it came the silencer the gun mods had to leave out.
 - **Bionics** (2026-11-27): Cataclysm 1's CBMs, also in the todo, and the
   notes' Scientists offering "occasionally bionic powers". Installing is
   self-surgery that can fail, helped by first aid, electronics and an

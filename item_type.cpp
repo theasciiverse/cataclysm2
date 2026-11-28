@@ -201,6 +201,7 @@ Item_type_gunmod::Item_type_gunmod()
   melee_cut = 0;
   melee_pierce = 0;
   install_ap = 500;
+  noise_pct = 0;
 }
 
 bool Item_type_gunmod::fits(Item_type_launcher* launcher)
@@ -264,6 +265,10 @@ std::string Item_type_gunmod::get_property_description()
   }
   if (add_mode > 0) {
     ret << "<c=red>Adds fire mode:<c=/> [" << add_mode << "]" << std::endl;
+  }
+  if (noise_pct != 0) {
+    ret << "<c=ltgray>Noise:<c=/> " << signed_num(noise_pct) << "%" <<
+           std::endl;
   }
   if (melee_cut > 0 || melee_pierce > 0) {
     ret << "<c=red>Melee:<c=/> cut " << signed_num(melee_cut) << ", pierce " <<
@@ -340,6 +345,10 @@ bool Item_type_gunmod::handle_data(std::string ident, std::istream &data)
 
   } else if (ident == "install_time:") {
     data >> install_ap;
+    std::getline(data, junk);
+
+  } else if (ident == "noise:") {
+    data >> noise_pct;
     std::getline(data, junk);
 
   } else if (ident != "done") {
