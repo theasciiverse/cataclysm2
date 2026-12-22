@@ -1,13 +1,15 @@
 # Builds Cataclysm II for the Asciiverse catalog: one archive per target,
-# cataclysm2-<target>.tar.gz, plus SHA256SUMS, attached to a GitHub release
+# cataclysm2-<target>.tar.gz (.zip on Windows), plus SHA256SUMS, attached to a GitHub release
 # (hub/catalog/SCHEMA.md, release.source = "github"). Runs on a pushed tag,
 # or by hand for an existing tag.
 #
 # Linux builds run in Alpine and link ncurses and libstdc++ statically, so
 # the binaries carry the -musl triple av looks for first and need nothing
 # on the player's machine. macOS links the system ncurses, which every Mac
-# has. No Windows build: upstream's Windows port draws in a window of its
-# own through GDI (catacurse.cpp), not in a terminal.
+# has. Windows x64 and ARM64 (cataclysm2-<target>.zip): built in MSYS2
+# against PDCurses, which draws in the console, linked statically; not
+# upstream's Windows port, which draws in a GDI window of its own
+# (catacurse.cpp).
 
 name: release
 
@@ -60,7 +62,9 @@ jobs:
         include:
           - { target: x86_64-apple-darwin, arch: x86_64 }
           - { target: aarch64-apple-darwin, arch: arm64 }
-    runs-on: macos-15
+    # Intel runner for both: the arm64 ones were often not available,
+    # and -arch builds either architecture there
+    runs-on: macos-15-intel
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
@@ -80,8 +84,47 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-gnu, runner: windows-2025, sys: UCRT64, pkg: mingw-w64-ucrt-x86_64, cc: gcc, cxx: g++ }
+          - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, sys: CLANGARM64, pkg: mingw-w64-clang-aarch64, cc: clang, cxx: clang++ }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - run: git config --global core.autocrlf false
+        shell: pwsh
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.sys }}
+          update: false
+          install: git make zip ${{ matrix.pkg }}-${{ matrix.cc }}
+
+      - name: Build and package
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: |
+          CXXFLAGS=-O2 JOBS=4 sh asciiverse/build.sh
+          objdump -p out/cataclysm2.exe | sed -n 's/^[[:space:]]*DLL Name: /  /p'
+          sh asciiverse/package.sh ${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4

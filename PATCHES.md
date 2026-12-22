@@ -83,6 +83,15 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
 - `<` and `>` moved the player up or down anywhere (a debugging shortcut),
   into the ground; that is `--test` only now.
 - Esc answers in 25 ms instead of ncurses' one second (`set_escdelay`).
+- **Windows in the console** (since v0.8.1, x64 and ARM64):
+  upstream's Windows port draws in a GDI window of its own
+  (`catacurse.cpp`). `window.h` and `color.cpp` include it only under
+  `CATA_WINCURSE` now, which is never defined, so Windows takes the
+  `<curses.h>` path, built against PDCurses, which draws in the console
+  as ncurses does in a terminal; no change on Linux or macOS.
+  `files.cpp`: removing a world's folder tested `d_type`, which MinGW's
+  `dirent` lacks; on Windows it asks `stat()`, as the folder listing in
+  the same file already did.
 
 ## Packaging (new files)
 
@@ -94,9 +103,14 @@ two have commits of their own (Wad67, 2017, one UI fix-up; mytinylab,
   is not used in a terminal), `cuss/*.cuss` (not the editor's screens),
   `LICENSE`, upstream's `README.md` as `README.upstream.md` and
   `asciiverse/README.txt`. `data_crazy/` and `docs/` are not shipped.
+- `asciiverse/win-pdcurses.sh`: PDCurses 3.9 (public domain), pinned by
+  its commit, for the Windows build, linked in statically.
 - `.github/workflows/release.yml`: static musl Linux in Alpine (x86_64,
-  aarch64) and macOS (x86_64, arm64). No Windows build: upstream's Windows
-  port draws in a GDI window of its own (`catacurse.cpp`), not a terminal.
+  aarch64), macOS (x86_64, arm64, both on the Intel runner with `-arch`),
+  and Windows x64 and ARM64 in MSYS2 (UCRT64 gcc, CLANGARM64 clang),
+  where `asciiverse/build.sh` compiles the game's sources itself (not
+  `catacurse.cpp`, the editor or its test) and links PDCurses
+  statically; `asciiverse/package.sh` zips `cataclysm2.exe` there.
 - `asciiverse/record/`: the preview driver (`cataclysm2.py`, with
   `rec.py` from the NetBSD games) and `asciiverse/casts/cataclysm2.cast`.
 - `.gitignore`: the build folders.

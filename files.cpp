@@ -67,7 +67,14 @@ bool remove_directory(std::string name)
 
     if (!d_name.empty() && d_name[0] != '.') {
 
+#if (defined _WIN32 || defined WINDOWS)
+      // Asciiverse: MinGW's dirent has no d_type, as at the stat() below
+      struct stat win_stat;
+      stat(full_path.c_str(), &win_stat);
+      if (win_stat.st_mode & S_IFDIR) {
+#else
       if (entry->d_type == DT_DIR) {  // remove other directories recursively
+#endif
         if (!remove_directory(full_path)) {
           return_value = false;
         }

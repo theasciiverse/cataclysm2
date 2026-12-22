@@ -1,5 +1,5 @@
 #include "color.h"
-#if (defined _WIN32 || defined WINDOWS)
+#if defined CATA_WINCURSE // Asciiverse: upstream's Windows window; never defined
   #include "catacurse.h"
 #else
   #include <curses.h>

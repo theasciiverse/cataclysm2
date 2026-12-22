@@ -15,12 +15,19 @@ cd "$(dirname "$0")/.."
 target="$1"
 stage=stage/cataclysm2
 rm -rf "$stage" && mkdir -p "$stage" dist
-cp out/cataclysm2 LICENSE "$stage/"
+if [ -f out/cataclysm2.exe ]; then
+  cp out/cataclysm2.exe LICENSE "$stage/"
+else
+  cp out/cataclysm2 LICENSE "$stage/"
+fi
 cp README.md "$stage/README.upstream.md"
 cp asciiverse/README.txt "$stage/README.txt"
 cp -r data "$stage/data"
 rm -f "$stage/data/termfont" "$stage/data/FONTDATA"
 mkdir -p "$stage/cuss"
 cp cuss/*.cuss "$stage/cuss/"
-tar -czf "dist/cataclysm2-$target.tar.gz" -C "$stage" .
+case $target in
+  *-windows-*) (cd "$stage" && zip -qr "../../dist/cataclysm2-$target.zip" .) ;;
+  *) tar -czf "dist/cataclysm2-$target.tar.gz" -C "$stage" . ;;
+esac
 ls dist
